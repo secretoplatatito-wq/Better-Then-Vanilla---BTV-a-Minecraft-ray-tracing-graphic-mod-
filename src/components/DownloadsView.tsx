@@ -21,6 +21,8 @@ interface DownloadsViewProps {
   preset: PresetId;
   settings: BtvSettingsState;
   promptText: string;
+  customMedia?: CustomHomescreenMedia;
+  onCustomMediaChange?: (next: CustomHomescreenMedia) => void;
 }
 
 export const DownloadsView: React.FC<DownloadsViewProps> = ({
@@ -29,6 +31,8 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
   preset,
   settings,
   promptText,
+  customMedia: externalCustomMedia,
+  onCustomMediaChange,
 }) => {
   const packages = useMemo(
     () => buildAllPackages(minecraftVersion, preset, settings),
@@ -40,7 +44,13 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [iconFailed, setIconFailed] = useState(false);
-  const [customMedia, setCustomMedia] = useState<CustomHomescreenMedia>({});
+  const [internalCustomMedia, setInternalCustomMedia] = useState<CustomHomescreenMedia>({});
+  const customMedia = externalCustomMedia ?? internalCustomMedia;
+  const setCustomMedia = (updater: CustomHomescreenMedia | ((prev: CustomHomescreenMedia) => CustomHomescreenMedia)) => {
+    const nextVal = typeof updater === 'function' ? updater(customMedia) : updater;
+    setInternalCustomMedia(nextVal);
+    onCustomMediaChange?.(nextVal);
+  };
   const [convertStatus, setConvertStatus] = useState<string>(
     'Pre-loaded: Glowing Purple Eyes MP4 (80-frame 8x10 Aseprite grid), Crimson Eye PNG (1280x720), and BETTER THEN VANILLA title.',
   );
@@ -164,9 +174,9 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
     <div className="space-y-6">
       {/* Prompt & Version Header Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col justify-between rounded-lg border border-white/10 bg-[#131B24] p-5 lg:col-span-8">
+        <div className="flex min-w-0 flex-col justify-between rounded-lg border border-white/10 bg-[#0F0D15] border-[#A78BFA]/15 p-5 lg:col-span-8">
           <div className="min-w-0">
-            <div className="text-xs font-medium text-emerald-400">
+            <div className="text-xs font-medium text-[#D08BFF]">
               Downloadable AI Studio Prompt (.txt)
             </div>
             <h2 className="mt-1 break-all text-lg font-semibold text-white sm:break-normal">
@@ -182,7 +192,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             <button
               type="button"
               onClick={handleDownloadPrompt}
-              className="min-h-[42px] rounded-md bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400 whitespace-nowrap shrink-0"
+              className="min-h-[42px] rounded-xl bg-[#A78BFA] px-4 py-2 text-xs font-semibold text-[#050508] transition-colors hover:bg-[#D08BFF] whitespace-nowrap shrink-0"
             >
               <span className="inline-flex items-center gap-2">
                 <Download className="h-4 w-4" aria-hidden="true" />
@@ -196,7 +206,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             >
               <span className="inline-flex items-center gap-2">
                 {copiedId === 'prompt' ? (
-                  <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                  <Check className="h-4 w-4 text-[#D08BFF]" aria-hidden="true" />
                 ) : (
                   <Copy className="h-4 w-4" aria-hidden="true" />
                 )}
@@ -206,7 +216,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
           </div>
         </div>
 
-        <div className="min-w-0 rounded-lg border border-white/10 bg-[#131B24] p-5 lg:col-span-4">
+        <div className="min-w-0 rounded-lg border border-white/10 bg-[#0F0D15] border-[#A78BFA]/15 p-5 lg:col-span-4">
           <label htmlFor="mc-version-input" className="block text-xs font-medium text-slate-300">
             Target Java Version (gradle.properties)
           </label>
@@ -237,8 +247,8 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
               key={pkg.id}
               className={`flex min-w-0 flex-col justify-between rounded-lg border p-5 transition-colors ${
                 isSelected
-                  ? 'border-emerald-500/60 bg-[#16212C]'
-                  : 'border-white/10 bg-[#131B24]'
+                  ? 'border-[#A78BFA]/60 bg-[#161322]'
+                  : 'border-white/10 bg-[#0F0D15] border-[#A78BFA]/15'
               }`}
             >
               <div className={isFeatured ? 'flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center' : 'min-w-0'}>
@@ -265,7 +275,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                   <p className="mt-1.5 text-sm text-slate-300">{pkg.description}</p>
                   <div className="mt-3 break-all font-mono text-xs text-slate-400 tabular-nums sm:break-normal">
                     {pkg.filename} · {pkg.files.length} files
-                    {isFeatured ? ' · +1,315 Vanilla-RTX PBR sets + 5 combined repo mods (>= 5 MB total)' : ''}
+                    {isFeatured ? ' · +1,315 block & 59 item/particle PBR sets (902 3D normals) + 5 combined repo mods (>= 5 MB total)' : ''}
                   </div>
                 </div>
               </div>
@@ -274,7 +284,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                   type="button"
                   onClick={() => handleDownloadTrack(pkg)}
                   disabled={downloadingId === pkg.id}
-                  className="min-h-[40px] max-w-full rounded-md bg-emerald-500 px-4 py-2 text-left text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400 disabled:opacity-60 sm:whitespace-nowrap"
+                  className="min-h-[40px] max-w-full rounded-xl bg-[#A78BFA] px-4 py-2 text-left text-xs font-semibold text-[#050508] transition-colors hover:bg-[#D08BFF] disabled:opacity-60 sm:whitespace-nowrap"
                 >
                   <span className="inline-flex items-center gap-1.5 break-all sm:break-normal">
                     <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -298,15 +308,15 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
       </div>
 
       {/* Audit Fixes & Graphics Engine Overhaul Summary */}
-      <div className="min-w-0 rounded-lg border border-white/10 bg-[#131B24] p-5">
-        <div className="text-xs font-medium text-emerald-400">
-          Bedrock 1.26.66 Engine Refinement · Sources-new Integration, Leaf SSS &amp; 4-Biome Water
+      <div className="min-w-0 rounded-lg border border-white/10 bg-[#0F0D15] border-[#A78BFA]/15 p-5">
+        <div className="text-xs font-medium text-[#D08BFF]">
+          Bedrock 1.26.66 Engine Refinement · 3D Normal Relief, Volumetric Water &amp; Mobile Presets
         </div>
         <div className="mt-2 grid grid-cols-1 gap-3 text-sm text-slate-300 md:grid-cols-3">
           <div>
-            <div className="font-semibold text-white">1,315 Vanilla-RTX PBR Sets &amp; 112+ Lights</div>
+            <div className="font-semibold text-white">902 3D Normals, 59 Item PBRs &amp; 113+ Lights</div>
             <p className="mt-1 text-xs text-slate-400">
-              Integrates 1,315 <span className="font-mono text-slate-200">1.21.30</span> PBR maps (leaf/azalea/cherry subsurface scattering, water, ice, copper, 17 candles, glass, ores) from{' '}
+              Preserves Mojang&apos;s vanilla textures while adding <span className="font-mono text-slate-200">902</span> DirectX (<span className="font-mono text-slate-200">Y-</span>) 32x32 beveled <span className="font-mono text-slate-200">_normal.tga</span> 3D relief maps, <span className="font-mono text-slate-200">59</span> item/particle PBRs, and leaf SSS from{' '}
               <a
                 href="https://github.com/Cubeir/Vanilla-RTX"
                 target="_blank"
@@ -315,29 +325,29 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
               >
                 Cubeir Vanilla-RTX 1.26.310
               </a>{' '}
-              without altering vanilla color art, plus 112+ <span className="font-mono text-slate-200">local_lighting.json</span> blocks and directional <span className="font-mono text-slate-200">static_light</span> Jack O&apos;Lanterns.
+              plus <span className="font-mono text-slate-200">113+</span> <span className="font-mono text-slate-200">local_lighting.json</span> blocks (incl. <span className="font-mono text-slate-200">light_block</span> &amp; <span className="font-mono text-slate-200">static_light</span> Jack O&apos;Lanterns).
             </p>
           </div>
           <div>
-            <div className="font-semibold text-white">14-Stop Orbital Curves, Deep Dark &amp; Water</div>
+            <div className="font-semibold text-white">Volumetric Water, Subpack PBR &amp; Caves</div>
             <p className="mt-1 text-xs text-slate-400">
-              Smooth 14-stop sunrise/sunset illumination &amp; dark neutral caves (<span className="font-mono text-slate-200">[24, 28, 38]</span>), dedicated <span className="font-mono text-slate-200">deep_dark</span> sculk grading (<span className="font-mono text-slate-200">8400K</span>), <span className="font-mono text-slate-200">pale_garden</span> foliage tint, <span className="font-mono text-slate-200">texel_size</span> 512–4096 shadows, and 4 <span className="font-mono text-slate-200">1.26.0</span> water profiles with <span className="font-mono text-slate-200">137.508°</span> waves.
+              Combines 4 <span className="font-mono text-slate-200">1.26.0</span> water profiles (<span className="font-mono text-slate-200">137.508°</span> waves) with <span className="font-mono text-slate-200">Water Normals V2</span> <span className="font-mono text-slate-200">volumetric.density.water</span> across 89 biome fogs, <span className="font-mono text-slate-200">reinhard_luminance</span> → ACES color grading, per-subpack <span className="font-mono text-slate-200">pbr/global.json</span> (<span className="font-mono text-slate-200">246..224</span>), dark caves (<span className="font-mono text-slate-200">[24,28,38]</span>), and <span className="font-mono text-slate-200">texel_size</span> 512–4096 shadows.
             </p>
           </div>
           <div>
-            <div className="font-semibold text-white">7 Subpacks + Sources-new Audit</div>
+            <div className="font-semibold text-white">Android Compatibility Audit &amp; Clean Licensing</div>
             <p className="mt-1 text-xs text-slate-400">
-              Cleanly implements patterns from <span className="font-mono text-slate-200">Enhanced VV</span>, <span className="font-mono text-slate-200">Definitive VV</span>, and <span className="font-mono text-slate-200">Water Normals V2</span> while excluding restrictive/particle-nuking packs like <span className="font-mono text-slate-200">VulkanCore_P</span> and <span className="font-mono text-slate-200">PrizmaRTX</span>. Inspect <span className="font-mono text-slate-200">btv-r/SOURCE_AUDIT_SOURCES_NEW.md</span> below.
+              Includes <span className="font-mono text-slate-200">btv-b</span> Performance / Balanced / High Quality / Ultra presets and Android Compatibility Audit. Cleanly adapts <span className="font-mono text-slate-200">Definitive VV</span> &amp; <span className="font-mono text-slate-200">Water Normals V2</span> while excluding <span className="font-mono text-slate-200">PrizmaRTX</span> (unlicensed/stylized) and <span className="font-mono text-slate-200">VulkanCore_P</span> (non-Vulkan/All Rights Reserved). See <span className="font-mono text-slate-200">btv-r/SOURCE_AUDIT_SOURCES_NEW.md</span>.
             </p>
           </div>
         </div>
       </div>
 
       {/* 1-Tap In-Browser MP4/Image Converter & /storage/emulated/0/btv folder/ Sync */}
-      <div className="min-w-0 rounded-lg border border-white/10 bg-[#131B24] p-5">
+      <div className="min-w-0 rounded-lg border border-white/10 bg-[#0F0D15] border-[#A78BFA]/15 p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 max-w-3xl">
-            <div className="text-xs font-medium text-emerald-400">
+            <div className="text-xs font-medium text-[#D08BFF]">
               btv-homescreen Global Resource · 1-Tap MP4-to-Bedrock Converter &amp; External Storage Sync
             </div>
             <h2 className="mt-1 break-words text-base font-semibold text-white">
@@ -351,7 +361,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             <button
               type="button"
               onClick={handleDownloadSyncScript}
-              className="min-h-[38px] rounded-md bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 whitespace-nowrap shrink-0"
+              className="min-h-[38px] rounded-xl bg-[#A78BFA] px-3.5 py-1.5 text-xs font-semibold text-[#050508] hover:bg-[#D08BFF] whitespace-nowrap shrink-0"
             >
               <span className="inline-flex items-center gap-1.5">
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -416,10 +426,10 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
       </div>
 
       {/* Live Source Code & Manifest Inspector */}
-      <div className="min-w-0 overflow-hidden rounded-lg border border-white/10 bg-[#131B24]">
+      <div className="min-w-0 overflow-hidden rounded-lg border border-white/10 bg-[#0F0D15] border-[#A78BFA]/15">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-white">
-            <FileCode2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+            <FileCode2 className="h-4 w-4 shrink-0 text-[#D08BFF]" aria-hidden="true" />
             <span className="break-all sm:break-normal">Package Contents: {activePackage.filename}</span>
           </div>
           {activeFile && (

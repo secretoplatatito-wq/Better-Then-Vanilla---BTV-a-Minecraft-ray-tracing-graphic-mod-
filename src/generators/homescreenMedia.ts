@@ -1,3 +1,10 @@
+import { resolvePublicAssetUrl } from '../lib/assetUrl';
+
+export interface CustomHomescreenExtraFile {
+  path: string;
+  data: Uint8Array | string;
+}
+
 export interface CustomHomescreenMedia {
   titlePng?: Uint8Array;
   staticBgPng?: Uint8Array;
@@ -5,6 +12,15 @@ export interface CustomHomescreenMedia {
   animatedMetaJson?: string;
   frameWidth?: number;
   frameHeight?: number;
+  frameCount?: number;
+  cols?: number;
+  rows?: number;
+  frameDurationMs?: number;
+  fps?: number;
+  atlasCount?: number;
+  warnings?: string[];
+  mode?: 'animated' | 'static' | 'panorama';
+  extraFiles?: CustomHomescreenExtraFile[];
   sourceAnimatedName?: string;
   sourceStaticName?: string;
   sourceTitleName?: string;
@@ -79,7 +95,8 @@ export function buildAsepriteFlipbookJson(opts?: {
 
 export async function readBuiltinBinary(relPublicPath: string): Promise<Uint8Array | undefined> {
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
-    const candidates = [`/${relPublicPath}`, `/src/${relPublicPath}`];
+    const resolved = resolvePublicAssetUrl(relPublicPath);
+    const candidates = [resolved, `./${relPublicPath}`, `/${relPublicPath}`, `/src/${relPublicPath}`];
     for (const url of candidates) {
       try {
         const resp = await fetch(url);

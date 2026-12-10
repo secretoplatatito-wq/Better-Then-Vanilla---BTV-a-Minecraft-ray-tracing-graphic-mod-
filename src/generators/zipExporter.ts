@@ -8,6 +8,7 @@ import {
   loadCuratedPackArchives,
   loadDefaultHomescreenMedia,
 } from './homescreenMedia';
+import { BTV_MOD_ICON_ASSET } from '../lib/assetUrl';
 import {
   HomescreenFilesOptions,
   generateBedrockAtmosphereFiles,
@@ -34,7 +35,7 @@ export interface PackageSummary {
   files: GeneratedFile[];
 }
 
-export const BTV_MOD_ICON_URL = '/src/assets/images/btv_mod_icon_1796644832006.jpg';
+export const BTV_MOD_ICON_URL = BTV_MOD_ICON_ASSET;
 
 export function buildBedrockAddonFiles(
   preset: PresetId,
@@ -69,7 +70,7 @@ export function buildAllPackages(
       filename: 'Better_Than_Vanilla_Bedrock_1_26_66.mcaddon',
       trackLabel: 'Track C Mod · btv-b + btv-r + btv-homescreen + 5 Repo Addons (1.21.120–1.26.66)',
       description:
-        '1,315 Vanilla-RTX 1.26.310 PBR sets (leaf subsurface scattering, ice, copper, 17 candles, water, glass) preserving vanilla block textures, 14-stop orbital lighting, 112+ local_lighting blocks with directional static_light Jack O Lanterns, 4 biome water profiles, 1200% Warning mode, SOURCE_AUDIT_SOURCES_NEW.md, and 5 PBR-patched repo addons.',
+        '1,315 block + 59 item/particle Vanilla-RTX 1.26.310 PBR sets (902 32x32 DirectX Y- 3D normal maps, leaf SSS, ice, copper, 17 candles, water, glass) preserving vanilla block textures, 14-stop orbital lighting, 113+ local_lighting blocks (incl. light_block & directional static_light Jack O Lanterns), 4 biome water profiles + volumetric underwater haze, per-subpack PBR/color grading, 1200% Warning mode, Android Compatibility Audit, and 5 PBR-patched repo addons.',
       files: buildBedrockAddonFiles(preset, settings, homescreenOptions),
     },
     bedrock_homescreen: {
@@ -114,7 +115,7 @@ export function buildAllPackages(
       filename: 'btv-r.mcpack',
       trackLabel: 'Track C World RP Only · Bedrock 1.21.120–1.26.66',
       description:
-        'Standalone btv-r resource pack with 1,315 Vanilla-RTX 1.26.310 PBR/SSS/height maps (concrete_* excluded), 112+ local_lighting emissives, static_light carved-face Jack O Lanterns, 14-stop sunrise/sunset + dark caves, soft shadows, 4 biome water profiles, 89 biomes/fogs, 7 subpacks, and SOURCE_AUDIT_SOURCES_NEW.md.',
+        'Standalone btv-r resource pack with 1,315 block + 59 item/particle Vanilla-RTX 1.26.310 PBR sets (902 32x32 DirectX Y- 3D _normal.tga maps, leaf SSS, concrete_* excluded), 113+ local_lighting emissives, static_light carved-face Jack O Lanterns, 14-stop sunrise/sunset + dark caves, soft shadows, 4 biome water profiles + volumetric underwater haze, per-subpack PBR/color grading, 89 biomes/fogs, 7 subpacks, and SOURCE_AUDIT_SOURCES_NEW.md.',
       files: generateBedrockAtmosphereFiles(settings),
     },
   };

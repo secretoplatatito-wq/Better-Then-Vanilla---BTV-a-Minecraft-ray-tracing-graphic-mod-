@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 52" role="img" aria-label="BTV Feature Highlights Light">
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" text-anchor="middle">
+    <rect x="4" y="6" width="180" height="40" rx="20" fill="#F3E8FF" stroke="#7C3AED" stroke-opacity="0.35"/>
+    <text x="94" y="31" fill="#5B21B6">902 3D PBR Normals</text>
+
+    <rect x="196" y="6" width="180" height="40" rx="20" fill="#DBEAFE" stroke="#2563EB" stroke-opacity="0.35"/>
+    <text x="286" y="31" fill="#1E40AF">113+ Local Lights</text>
+
+    <rect x="388" y="6" width="180" height="40" rx="20" fill="#CFFAFE" stroke="#0891B2" stroke-opacity="0.35"/>
+    <text x="478" y="31" fill="#155E75">4 Biome Water</text>
+
+    <rect x="580" y="6" width="184" height="40" rx="20" fill="#FAE8FF" stroke="#9333EA" stroke-opacity="0.35"/>
+    <text x="672" y="31" fill="#6B21A8">4K/120fps BG Studio</text>
+
+    <rect x="776" y="6" width="180" height="40" rx="20" fill="#F1F5F9" stroke="#64748B" stroke-opacity="0.35"/>
+    <text x="866" y="31" fill="#334155">89 Biome Fogs</text>
+  </g>
+</svg>

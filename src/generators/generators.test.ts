@@ -52,7 +52,19 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   const lightFile = addonFiles.find((f) => f.path === 'btv-r/lighting/global.json');
   const colorGradingFile = addonFiles.find((f) => f.path === 'btv-r/color_grading/color_grading.json');
   const warnFogFile = addonFiles.find((f) => f.path === 'btv-r/fogs/btv_overworld_warning.fog.json');
+  const overworldFogFile = addonFiles.find((f) => f.path === 'btv-r/fogs/btv_overworld_fog.fog.json');
+  const oceanFogFile = addonFiles.find((f) => f.path === 'btv-r/fogs/ocean.fog.json');
+  const swampFogFile = addonFiles.find((f) => f.path === 'btv-r/fogs/swampland.fog.json');
   const pbrGlobalFile = addonFiles.find((f) => f.path === 'btv-r/pbr/global.json');
+  const potatoPbrFile = addonFiles.find((f) => f.path === 'btv-r/subpacks/potato/pbr/global.json');
+  const lowPbrFile = addonFiles.find((f) => f.path === 'btv-r/subpacks/low/pbr/global.json');
+  const ultraPbrFile = addonFiles.find((f) => f.path === 'btv-r/subpacks/ultra/pbr/global.json');
+  const potatoCgFile = addonFiles.find((f) => f.path === 'btv-r/subpacks/potato/color_grading/color_grading.json');
+  const lowCgFile = addonFiles.find((f) => f.path === 'btv-r/subpacks/low/color_grading/color_grading.json');
+  const ultraCgFile = addonFiles.find((f) => f.path === 'btv-r/subpacks/ultra/color_grading/color_grading.json');
+  const lowAtmoFile = addonFiles.find((f) => f.path === 'btv-r/subpacks/low/atmospherics/atmosphere.json');
+  const perfFnFile = addonFiles.find((f) => f.path === 'btv-b/functions/btv/apply_performance.mcfunction');
+  const highFnFile = addonFiles.find((f) => f.path === 'btv-b/functions/btv/apply_high_quality.mcfunction');
   const shadowsGlobalFile = addonFiles.find((f) => f.path === 'btv-r/shadows/global.json');
   const potatoShadowsFile = addonFiles.find((f) => f.path === 'btv-r/subpacks/potato/shadows/global.json');
   const jackParticleFile = addonFiles.find((f) => f.path === 'btv-r/particles/btv_jack_o_lantern_beam.particle.json');
@@ -73,8 +85,10 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   assert.ok(recipeFile && itemFile && bpScriptFile && syncScript);
   assert.ok(waterFile && calmWaterFile && deepOceanWaterFile && swampWaterFile && warnWaterFile);
   assert.ok(warnAtmoFile && warnLightFile && localLightingFile && jackParticleFile);
-  assert.ok(atmoFile && lightFile && colorGradingFile && warnFogFile);
-  assert.ok(pbrGlobalFile && shadowsGlobalFile && potatoShadowsFile);
+  assert.ok(atmoFile && lightFile && colorGradingFile && warnFogFile && overworldFogFile && oceanFogFile && swampFogFile);
+  assert.ok(pbrGlobalFile && potatoPbrFile && lowPbrFile && ultraPbrFile && potatoCgFile && lowCgFile && ultraCgFile && lowAtmoFile);
+  assert.ok(perfFnFile && highFnFile);
+  assert.ok(shadowsGlobalFile && potatoShadowsFile);
   assert.ok(
     riverBiomeFile &&
       deepOceanBiomeFile &&
@@ -150,6 +164,10 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   assert.ok(bpScriptFile.content.includes('playerPlaceBlock'));
   assert.ok(bpScriptFile.content.includes('playerBreakBlock'));
   assert.ok(bpScriptFile.content.includes('btv:jack_o_lantern_beam'));
+  assert.ok(bpScriptFile.content.includes('runCompatibilityAudit'));
+  assert.ok(bpScriptFile.content.includes('scriptErrorsCount'));
+  assert.ok(bpScriptFile.content.includes('apply_performance'));
+  assert.ok(bpScriptFile.content.includes('apply_high_quality'));
 
   // Shader pack includes profile.WARNING at renderScale=12.00
   const shaderProps = pkgs.shader.files.find((f) => f.path === 'shaders/shaders.properties');
@@ -196,6 +214,7 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   assert.equal(localLights['minecraft:waxed_copper_bulb'].light_type, 'static_light');
   assert.equal(localLights['minecraft:candle_cake'].light_type, 'point_light');
   assert.equal(localLights['minecraft:firefly_bush'].light_type, 'point_light');
+  assert.equal(localLights['minecraft:light_block'].light_type, 'point_light');
 
   // Verify fixed sky / dark cave lighting (14-stop curves) / deep_dark & pale_garden biomes / shadow texel_size / color_grading
   const atmoSettings = atmoJson['minecraft:atmosphere_settings'];
@@ -238,11 +257,47 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
     );
   }
 
-  // Verify official 1.21.40 pbr_fallback_settings & 1.21.80 shadow_settings schemas
+  // Verify official 1.21.40 pbr_fallback_settings, per-subpack PBR/color grading, volumetric water fogs, & 1.21.80 shadow_settings schemas
   assert.equal(pbrGlobal.format_version, '1.21.40');
   assert.deepEqual(
     pbrGlobal['minecraft:pbr_fallback_settings'].blocks.global_metalness_emissive_roughness_subsurface,
     [0, 0, 232, 0],
+  );
+  assert.equal(
+    JSON.parse(potatoPbrFile.content)['minecraft:pbr_fallback_settings'].blocks.global_metalness_emissive_roughness_subsurface[2],
+    246,
+  );
+  assert.equal(
+    JSON.parse(lowPbrFile.content)['minecraft:pbr_fallback_settings'].blocks.global_metalness_emissive_roughness_subsurface[2],
+    244,
+  );
+  assert.equal(
+    JSON.parse(ultraPbrFile.content)['minecraft:pbr_fallback_settings'].blocks.global_metalness_emissive_roughness_subsurface[2],
+    224,
+  );
+  assert.equal(
+    JSON.parse(potatoCgFile.content)['minecraft:color_grading_settings'].tone_mapping.operator,
+    'reinhard_luminance',
+  );
+  assert.equal(
+    JSON.parse(lowCgFile.content)['minecraft:color_grading_settings'].tone_mapping.operator,
+    'reinhard_luminance',
+  );
+  assert.equal(
+    JSON.parse(ultraCgFile.content)['minecraft:color_grading_settings'].tone_mapping.operator,
+    'aces',
+  );
+  assert.equal(
+    JSON.parse(overworldFogFile.content)['minecraft:fog_settings'].volumetric.density.water.max_density,
+    0.14,
+  );
+  assert.equal(
+    JSON.parse(oceanFogFile.content)['minecraft:fog_settings'].volumetric.density.water.max_density,
+    0.11,
+  );
+  assert.equal(
+    JSON.parse(swampFogFile.content)['minecraft:fog_settings'].volumetric.density.water.max_density,
+    0.24,
   );
   assert.equal(shadowsGlobal.format_version, '1.21.80');
   assert.equal(shadowsGlobal['minecraft:shadow_settings'].shadow_style, 'soft_shadows');
@@ -329,6 +384,15 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   assert.ok(archive.file('btv-r/textures/blocks/water_still.texture_set.json'));
   assert.ok(archive.file('btv-r/textures/blocks/water_still_grey.tga'));
   assert.ok(archive.file('btv-r/textures/blocks/water_still_grey.texture_set.json'));
+  // Part 2: 32x32 DirectX (Y-) 3D _normal.tga relief maps + item/particle PBR sets
+  assert.ok(archive.file('btv-r/textures/blocks/stonebrick_normal.tga'));
+  const stonebrickSet = JSON.parse(
+    await archive.file('btv-r/textures/blocks/stonebrick.texture_set.json')!.async('string'),
+  );
+  assert.equal(stonebrickSet['minecraft:texture_set'].normal, 'stonebrick_normal');
+  assert.equal(stonebrickSet['minecraft:texture_set'].heightmap, undefined);
+  assert.ok(archive.file('btv-r/textures/items/copper_lantern.texture_set.json'));
+  assert.ok(archive.file('btv-r/textures/particle/shelf_mushroom_particle.texture_set.json'));
 
   // MUST contain all 7 combined Sourcess repo addon folders with RPs patched for "pbr"
   const expectedAddons = [

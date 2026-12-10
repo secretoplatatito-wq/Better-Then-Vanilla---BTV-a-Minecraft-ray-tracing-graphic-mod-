@@ -48,7 +48,7 @@ const FEASIBILITY_ROWS: FeasibilityRow[] = [
     platform: 'Bedrock Edition 1.26.66 (Android)',
     status: 'Works',
     explanation:
-      '1.26.66 is a 2026 Bedrock release. Track C generates Better_Than_Vanilla_Bedrock_1_26_66.mcaddon using "capabilities": ["pbr"], 4 water profiles (water, calm, deep_ocean, swamp_water with golden-angle 137.508° image-based waves—not geometric vertex displacement), dark cave lighting, soft shadows (texel_size 512–4096), and 5 PBR-patched Sourcess addons.',
+      '1.26.66 is a 2026 Bedrock release. Track C generates Better_Than_Vanilla_Bedrock_1_26_66.mcaddon using "capabilities": ["pbr"], 902 DirectX (Y-) 32x32 3D block _normal.tga relief maps + 59 item/particle PBR sets, 4 water profiles (water, calm, deep_ocean, swamp_water with golden-angle 137.508° image-based waves + volumetric.density.water), dark cave lighting, soft shadows (texel_size 512–4096), per-subpack PBR/color grading, btv-b Android Compatibility Audit, and 5 PBR-patched Sourcess addons.',
   },
   {
     feature: 'Java & Bedrock Together (GeyserMC + Floodgate)',
@@ -77,9 +77,9 @@ const SOURCE_AUDIT_ROWS: SourceAuditRow[] = [
   {
     pack: 'Vanilla-RTX-1.26.310.mcpack',
     disposition: 'Used',
-    scope: '1,315 1.21.30 PBR sets (leaf SSS, water, ice, copper, 17 candles, amethyst, sculk, ores, glass, destroy stages, weather.tga)',
+    scope: '1,315 block + 59 item/particle PBR sets (902 upgraded to 32x32 3D _normal.tga maps, leaf SSS, water, ice, copper, 17 candles, amethyst, sculk, ores, glass, weather.tga)',
     rationale:
-      'Permissive Cubeir Vanilla-RTX license (VANILLA_RTX_LICENSE.txt preserved). Concrete_* entries excluded to prevent neon block glow; pumpkin/furnace sides keep BTV E=0 overrides.',
+      'Permissive Cubeir Vanilla-RTX license (VANILLA_RTX_LICENSE.txt preserved). Concrete_* entries excluded to prevent neon block glow; pumpkin/furnace sides keep BTV E=0 overrides; capabilities kept strictly ["pbr"] (no desktop DXR).',
   },
   {
     pack: 'Bedrock-Essentials-1.8.4, backpacks-1.5, origin-animations-1.4.4, Star_FPS_Counter_V-1.20',
@@ -98,30 +98,30 @@ const SOURCE_AUDIT_ROWS: SourceAuditRow[] = [
   {
     pack: 'Definitive-Vibrant-Visuals-Default.mcpack',
     disposition: 'Adapted',
-    scope: 'deep_dark 8400K sculk grading + dark [18,22,32] ambient, pale_garden #5c6557 foliage tint, 1.21.80 shadow texel_size tiering',
+    scope: 'Per-subpack pbr/global.json (roughness 246..224), minecraft:light_block local lighting, deep_dark 8400K sculk grading + [18,22,32] ambient, pale_garden #5c6557 tint, 1.21.80 shadow texel_size tiering',
     rationale:
-      'Re-implemented cleanly in BTV biome presets without copying external binaries or broken mixed-namespace biome references.',
+      'Re-implemented cleanly in BTV biome/subpack presets without copying external block textures, legacy point_lights/global.json, or broken external namespace IDs (resource_embedded:/Prizma:).',
   },
   {
     pack: 'Water Normals V2.mcpack',
     disposition: 'Adapted',
-    scope: '4-profile 1.26.0 water balance (water, calm, deep_ocean, swamp_water)',
+    scope: '4-profile 1.26.0 water balance, volumetric.density.water (0.08..0.24) across 89 biome fogs, reinhard_luminance -> ACES per-subpack color grading',
     rationale:
-      'Shallow calm caustics vs deep-ocean wave depth/pull tuning adapted to BTV golden-angle 137.508° waves; excluded incompatible 108000-Lux sun scale.',
+      'Shallow calm caustics, underwater volumetric sunray haze, and Performance reinhard_luminance tone-mapping adapted cleanly to BTV golden-angle 137.508° waves; excluded incompatible 108000-Lux sun scale.',
   },
   {
     pack: 'VulkanCore_P.mcpack (Lleafzx)',
     disposition: 'Excluded',
-    scope: 'None copied (blocked by All Rights Reserved read.txt & incompatible implementation)',
+    scope: 'None copied (blocked by All Rights Reserved read.txt & non-Vulkan Android reality)',
     rationale:
-      'Omits "pbr" capability, nukes all 177 vanilla particle emitters (max_particles: 0), overrides grass sides, and relies on non-Mojang render_options/performance_settings.json.',
+      'Resource packs cannot switch Bedrock from GLES/ANGLE to Vulkan. VulkanCore_P omits "pbr", sets max_particles: 0 across 177 particles, overrides grass sides, and uses non-Mojang render_options. BTV uses valid Mojang shadow/wave/caustics/roughness tiers instead.',
   },
   {
     pack: 'PrizmaRTX 1.3.1.mcpack',
     disposition: 'Excluded',
-    scope: '8,790 custom stylized block textures ("raytraced" DXR capability only)',
+    scope: 'Zero files copied (unlicensed stylized textures + "raytraced" DXR target); 3D normal-map technique reproduced cleanly',
     rationale:
-      'Replaces Mojang vanilla block art with custom textures and ships zero Vibrant Visuals lighting, water, shadow, or atmosphere configs.',
+      'Ships no open-source license, replaces vanilla block colors with stylized LRTX art, and ships Java assets/ clutter. BTV achieves Prizma-style 3D block lighting legally via 902 32x32 DirectX (Y-) _normal.tga maps generated from permissive Vanilla-RTX heightmaps.',
   },
   {
     pack: 'Damage Indicator v3.0, Slot Hotbar Button v1.3.1, Utility HUD V-1.5',

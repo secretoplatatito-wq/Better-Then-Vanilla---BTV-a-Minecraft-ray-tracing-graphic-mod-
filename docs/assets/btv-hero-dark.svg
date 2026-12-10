@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="Better Than Vanilla Banner Dark">
+  <defs>
+    <linearGradient id="bgD" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050508"/>
+      <stop offset="55%" stop-color="#0F0D15"/>
+      <stop offset="100%" stop-color="#161322"/>
+    </linearGradient>
+    <linearGradient id="accD" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D08BFF"/>
+      <stop offset="55%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <radialGradient id="glowD" cx="78%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#60A5FA" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#050508" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="28" fill="url(#bgD)"/>
+  <rect width="1200" height="320" rx="28" fill="url(#glowD)"/>
+  <rect x="1.5" y="1.5" width="1197" height="317" rx="27" fill="none" stroke="#A78BFA" stroke-opacity="0.28" stroke-width="2"/>
+
+  <!-- Geometric Isometric Cube Motif on Right -->
+  <g transform="translate(950, 62)" opacity="0.9">
+    <polygon points="90,12 168,54 90,96 12,54" fill="#A78BFA" fill-opacity="0.22" stroke="#D08BFF" stroke-width="2.5"/>
+    <polygon points="12,54 90,96 90,186 12,144" fill="#161322" stroke="#A78BFA" stroke-width="2.5"/>
+    <polygon points="168,54 168,144 90,186 90,96" fill="#0F0D15" stroke="#60A5FA" stroke-width="2.5"/>
+    <circle cx="90" cy="96" r="14" fill="#22D3EE" fill-opacity="0.85"/>
+  </g>
+
+  <text x="68" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="600" fill="#D08BFF" letter-spacing="2">MINECRAFT BEDROCK 1.26.66 · ANDROID &amp; CREATOR STUDIO</text>
+  <text x="68" y="160" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="800" fill="#FFFFFF">Better Than Vanilla</text>
+  <text x="68" y="206" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="500" fill="#CBD5E1">902 DirectX 3D Normals · Directional Lighting · 4-Biome Water · Animated Menu Studio</text>
+  <rect x="68" y="236" width="320" height="5" rx="2.5" fill="url(#accD)"/>
+</svg>

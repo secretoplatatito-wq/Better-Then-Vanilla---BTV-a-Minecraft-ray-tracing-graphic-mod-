@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Clean PBR Capabilities">
+  <rect width="64" height="64" rx="18" fill="#161322" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M32 14 L48 20 V33 C48 42 40 48 32 51 C24 48 16 42 16 33 V20 L32 14 Z" fill="#60A5FA" fill-opacity="0.2" stroke="#60A5FA" stroke-width="2"/>
+  <path d="M25 32 L30 37 L40 27" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

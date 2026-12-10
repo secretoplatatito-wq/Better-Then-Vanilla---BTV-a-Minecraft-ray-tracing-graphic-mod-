@@ -2,6 +2,7 @@ import { BtvSettingsState, PresetId } from '../lib/btvConfig';
 import { GeneratedFile } from './fabricModFiles';
 import {
   buildLocalLightingJson,
+  buildSubpackColorGradingJson,
   buildVibrantAtmosphericsJson,
   buildVibrantColorGradingJson,
   buildVibrantLightingJson,
@@ -290,16 +291,16 @@ function generateWaterSet(
   }));
 }
 
-function buildPbrGlobalJson(): string {
+function buildPbrGlobalJson(blocksRoughness = 232): string {
   // Official Mojang 1.21.40 pbr_fallback_settings schema (blocks/actors/particles/items)
   return JSON.stringify(
     {
       format_version: '1.21.40',
       'minecraft:pbr_fallback_settings': {
-        blocks: { global_metalness_emissive_roughness_subsurface: [0, 0, 232, 0] },
-        actors: { global_metalness_emissive_roughness_subsurface: [0, 0, 224, 4] },
+        blocks: { global_metalness_emissive_roughness_subsurface: [0, 0, blocksRoughness, 0] },
+        actors: { global_metalness_emissive_roughness_subsurface: [0, 0, Math.min(248, blocksRoughness), 4] },
         particles: { global_metalness_emissive_roughness_subsurface: [0, 0, 240, 0] },
-        items: { global_metalness_emissive_roughness_subsurface: [0, 0, 220, 0] },
+        items: { global_metalness_emissive_roughness_subsurface: [0, 0, Math.max(216, blocksRoughness - 8), 0] },
       },
     },
     null,
@@ -433,7 +434,35 @@ export function generateBedrockAtmosphereFiles(settings?: BtvSettingsState): Gen
     ...generateWaterSet('subpacks/warning/', true, 36, true, 1.65),
     {
       path: 'pbr/global.json',
-      content: buildPbrGlobalJson(),
+      content: buildPbrGlobalJson(232),
+    },
+    {
+      path: 'subpacks/potato/pbr/global.json',
+      content: buildPbrGlobalJson(246),
+    },
+    {
+      path: 'subpacks/low/pbr/global.json',
+      content: buildPbrGlobalJson(244),
+    },
+    {
+      path: 'subpacks/medium/pbr/global.json',
+      content: buildPbrGlobalJson(236),
+    },
+    {
+      path: 'subpacks/high/pbr/global.json',
+      content: buildPbrGlobalJson(230),
+    },
+    {
+      path: 'subpacks/ultra/pbr/global.json',
+      content: buildPbrGlobalJson(224),
+    },
+    {
+      path: 'subpacks/max/pbr/global.json',
+      content: buildPbrGlobalJson(224),
+    },
+    {
+      path: 'subpacks/warning/pbr/global.json',
+      content: buildPbrGlobalJson(224),
     },
     {
       path: 'shadows/global.json',
@@ -479,6 +508,14 @@ export function generateBedrockAtmosphereFiles(settings?: BtvSettingsState): Gen
       content: buildVibrantAtmosphericsJson(isOverdrive ? 2.0 : 1.0),
     },
     {
+      path: 'subpacks/potato/atmospherics/atmosphere.json',
+      content: buildVibrantAtmosphericsJson(0.55),
+    },
+    {
+      path: 'subpacks/low/atmospherics/atmosphere.json',
+      content: buildVibrantAtmosphericsJson(0.75),
+    },
+    {
       path: 'subpacks/warning/atmospherics/atmosphere.json',
       content: buildVibrantAtmosphericsJson(2.0),
     },
@@ -495,49 +532,77 @@ export function generateBedrockAtmosphereFiles(settings?: BtvSettingsState): Gen
       content: buildVibrantColorGradingJson(settings),
     },
     {
+      path: 'subpacks/potato/color_grading/color_grading.json',
+      content: buildSubpackColorGradingJson('potato', settings),
+    },
+    {
+      path: 'subpacks/low/color_grading/color_grading.json',
+      content: buildSubpackColorGradingJson('low', settings),
+    },
+    {
+      path: 'subpacks/medium/color_grading/color_grading.json',
+      content: buildSubpackColorGradingJson('medium', settings),
+    },
+    {
+      path: 'subpacks/high/color_grading/color_grading.json',
+      content: buildSubpackColorGradingJson('high', settings),
+    },
+    {
+      path: 'subpacks/ultra/color_grading/color_grading.json',
+      content: buildSubpackColorGradingJson('ultra', settings),
+    },
+    {
+      path: 'subpacks/max/color_grading/color_grading.json',
+      content: buildSubpackColorGradingJson('max', settings),
+    },
+    {
+      path: 'subpacks/warning/color_grading/color_grading.json',
+      content: buildSubpackColorGradingJson('warning', settings),
+    },
+    {
       path: 'README_BEDROCK_1_26_66.md',
       content: `# btv-r — World Resource Pack (Minecraft Bedrock 1.21.120 - 1.26.66)
 
-- **Vanilla-Faithful PBR Without Breaking Block Art**: Keeps Mojang's 16x16 vanilla color aesthetic and skies crisp while integrating 1,315 physically calibrated \`1.21.30\` \`_mers.tga\` & \`_heightmap.tga\` sets (including leaf/petal subsurface scattering, water, ice, candles, copper, amethyst, sculk, and \`destroy_stage_0..9\`) from **Cubeir Vanilla-RTX 1.26.310** (\`https://github.com/Cubeir/Vanilla-RTX\` | \`VANILLA_RTX_LICENSE.txt\`). All \`concrete_*\` blocks are excluded so concrete never glows.
-- **Dark-Cave Lighting & Smooth 14-Stop Orbital Curves**: Uses dark neutral \`[24, 28, 38]\` indoor ambient (\`[18, 22, 32]\` + \`sculk_color_grading\` in \`deep_dark\`), 14-stop sunrise/sunset color-temperature keyframes, keyframed \`orbital_offset_degrees\`, ACES shadow/midtone/highlight grading, and \`1.21.80\` \`shadows/global.json\` with \`texel_size\` (\`512..4096\`).
-- **112+ Emissive Blocks & Directional Jack O'Lantern Behavior**: \`local_lighting.json\` (\`1.21.120\`) covers torches, copper lanterns/bulbs (incl. waxed), creaking heart, resin clump, firefly bush, all 17 candle + 17 candle_cake variants, trial spawners, vaults, and sculk. \`minecraft:lit_pumpkin\`, \`lit_furnace\`, \`lit_blast_furnace\`, and \`lit_smoker\` use \`static_light\` + carved-face-only \`_mers.tga\` (\`E=0\` on pumpkin sides/top) + \`btv-b\` forward-only \`btv:jack_o_lantern_beam\` motes. Bedrock does not expose native cone spotlights in \`local_lighting.json\`.
-- **4 Biome-Linked Realistic Water Profiles**: Generates \`water/water.json\` (\`btv:default_water\`), \`water/calm.json\` (\`btv:calm_water\`), \`water/deep_ocean.json\` (\`btv:deep_ocean_water\`), and \`water/swamp_water.json\` (\`btv:swamp_water\`) with golden-angle waves (\`direction_increment: 137.508\`), calibrated \`cdom\`/\`chlorophyll\`/\`suspended_sediment\`, and native caustics. Waves in Vibrant Visuals are image-based normal/caustic waves, not geometric vertex displacement.
-- **Sources-new Audit**: See \`SOURCE_AUDIT_SOURCES_NEW.md\` for the complete breakdown of Used, Adapted, and Excluded packs from \`https://github.com/secretoplatatito-wq/Sources-new\`.
+- **3D Block Relief Lighting & Vanilla-Faithful PBR**: Keeps Mojang's original 16x16 block color textures untouched while delivering crisp **3D surface relief lighting** via **902 DirectX (Y-) 32x32 beveled \`_normal.tga\` normal maps** + **401 heightmaps** + **1,313 \`_mers.tga\` sets** + **59 item/particle PBR sets** derived from **Cubeir Vanilla-RTX 1.26.310** (\`https://github.com/Cubeir/Vanilla-RTX\` | \`VANILLA_RTX_LICENSE.txt\`). All \`concrete_*\` blocks are excluded so concrete never glows.
+- **Dark-Cave Lighting & Smooth 14-Stop Orbital Curves**: Uses dark neutral \`[24, 28, 38]\` indoor ambient (\`[18, 22, 32]\` + \`sculk_color_grading\` in \`deep_dark\`), 14-stop sunrise/sunset color-temperature keyframes, keyframed \`orbital_offset_degrees\`, per-subpack tone mapping (\`reinhard_luminance\` on Performance/Potato -> ACES on Balanced/High/Ultra), per-subpack \`pbr/global.json\` reflection roughness (\`246..224\`), and \`1.21.80\` \`shadows/global.json\` (\`texel_size\` \`512..4096\`).
+- **113+ Emissive Blocks & Directional Jack O'Lantern Behavior**: \`local_lighting.json\` (\`1.21.120\`) covers torches, \`light_block\`, copper lanterns/bulbs (incl. waxed), creaking heart, resin clump, firefly bush, all 17 candle + 17 candle_cake variants, trial spawners, vaults, and sculk. \`minecraft:lit_pumpkin\`, \`lit_furnace\`, \`lit_blast_furnace\`, and \`lit_smoker\` use \`static_light\` + carved-face-only \`_mers.tga\` (\`E=0\` on pumpkin sides/top) + \`btv-b\` forward-only \`btv:jack_o_lantern_beam\` motes. Bedrock does not expose native cone spotlights in \`local_lighting.json\`.
+- **4 Biome-Linked Realistic Water Profiles & Volumetric Underwater Depth**: Generates \`water/water.json\`, \`calm.json\`, \`deep_ocean.json\`, and \`swamp_water.json\` with golden-angle waves (\`direction_increment: 137.508\`), calibrated \`cdom\`/\`chlorophyll\`/\`suspended_sediment\`, native caustics, and per-biome \`volumetric.density.water\` underwater haze across \`89\` biome fogs. Waves in Vibrant Visuals are image-based normal/caustic waves, not geometric vertex displacement.
+- **Part 2 Integration Audit**: See \`SOURCE_AUDIT_SOURCES_NEW.md\` for the complete breakdown of Extracted, Integrated, Adapted, and Excluded features across \`Water Normals V2\`, \`Definitive Vibrant Visuals\`, \`Vanilla RTX\`, \`VulkanCore_P\`, and \`PrizmaRTX\`.
 `,
     },
     {
       path: 'SOURCE_AUDIT_SOURCES_NEW.md',
-      content: `# Sources-new Technical Audit & Attribution (\`https://github.com/secretoplatatito-wq/Sources-new\`)
+      content: `# Part 2 Reference Integration Report & Audit (\`https://github.com/secretoplatatito-wq/Sources-new\`)
 
-Every pack in \`Sources-new\` was inspected at the manifest, JSON schema, shader/material, and TGA/PNG pixel level to maximize **Android Bedrock 1.26.66** quality while preserving vanilla block art and respecting licenses.
+Every pack was inspected at the manifest, JSON schema, shader/material, and TGA/PNG pixel level for **Android Bedrock 1.26.66** while preserving vanilla block art and respecting licenses.
 
-## 1. USED (Clean Permissive Assets Integrated Directly)
+## 1. EXTRACTED & INTEGRATED (Clean Permissive Assets)
 - **\`Vanilla-RTX-1.26.310.mcpack\` (Cubeir — \`VANILLA_RTX_LICENSE.txt\`)**:
-  - **Used**: 1,315 vanilla-faithful \`1.21.30\` block \`.texture_set.json\` + \`_mers.tga\` + \`_heightmap.tga\` sets (foliage subsurface scattering on leaves/azalea/cherry/vines, water/ice refraction, copper family, all 17 candles, amethyst, sculk, froglights, ores, glass, destroy stages, \`weather.tga\`).
-  - **Excluded / Overridden**: All \`concrete_*\` files omitted (zero unintended glow/gloss); \`pumpkin_*\` and furnace fronts overridden by BTV's stricter carved-face maps (\`E=0\` on pumpkin sides/tops).
-- **Combined Gameplay Addons Already Merged into \`addons/\` (patched with \`"capabilities": ["pbr"]\` on RPs)**:
-  - \`Bedrock-Essentials-1.8.4.mcaddon\` -> \`addons/bedrock_essentials_bp\`, \`addons/bedrock_essentials_rp\`
-  - \`backpacks-1.5.mcaddon\` (Purplebyte) -> \`addons/backpacks_bp\`, \`addons/backpacks_rp\`
-  - \`origin-animations-1.4.4.mcpack\` -> \`addons/origin_animations_rp\`
-  - \`Star_FPS_Counter_V-1.20.mcpack\` -> \`addons/star_fps_counter_rp\`
+  - **Integrated**: **1,315** vanilla-faithful \`1.21.30\` block PBR sets + **59** \`textures/items/\` & \`textures/particle/\` PBR sets (foliage subsurface scattering on leaves/azalea/cherry/vines, water/ice refraction, copper family, all 17 candles, amethyst, sculk, froglights, ores, glass, destroy stages, \`weather.tga\`).
+  - **Upgraded to 3D Normal Relief**: **902** non-flat structural/ore/brick/stone/wood heightmaps upgraded programmatically into crisp **32x32 DirectX (Y-) beveled \`_normal.tga\`** maps (\`R = -dH/dx\`, \`G = -dH/dy_screen\`) so every voxel brick/ore/plank catches true 3D directional lighting while keeping 100% vanilla block color art.
+  - **Android Safeguard**: Kept \`"capabilities": ["pbr"]\` only (never desktop \`"raytraced"\` DXR) and omitted \`concrete_*\` + preserved BTV's \`E=0\` pumpkin/furnace side overrides.
+- **Combined Gameplay Addons Already Merged into \`addons/\` (\`"capabilities": ["pbr"]\` patched on RPs)**:
+  - \`Bedrock-Essentials-1.8.4.mcaddon\`, \`backpacks-1.5.mcaddon\`, \`origin-animations-1.4.4.mcpack\`, \`Star_FPS_Counter_V-1.20.mcpack\`.
 
 ## 2. ADAPTED (Concepts & Official Schema Patterns Re-Implemented Cleanly)
-- **\`Enhanced Vibrant Visuals v1.9.2.mcpack\` (XiaoCraft)**:
-  - **Adapted**: Smooth 14-stop sunrise/sunset orbital illuminance & color-temperature transitions, smooth 10–12 stop horizon blend curves, complete 112+ block coverage in \`local_lighting.json\` (\`creaking_heart\`, \`resin_clump\`, \`firefly_bush\`, \`sculk_shrieker\`, \`trial_spawner\`, \`vault\`, \`waxed_*_copper_bulb\`, all 17 \`*_candle_cake\`, converted into strict Mojang \`1.21.120\` \`[R,G,B]\` arrays + \`static_light\`/\`point_light\`).
-  - **Excluded**: Copied PNGs/caustics 2MB strip, and \`pbr/global.json\` \`emissive=10\` (keeps dark caves pitch-black).
-- **\`Definitive-Vibrant-Visuals-Default.mcpack\`**:
-  - **Adapted**: Per-biome \`deep_dark\` sculk color grading (\`8400K\` cold subterranean contrast + dark \`[18,22,32]\` ambient), \`pale_garden\` foliage/grass tinting (\`#5c6557\`), and \`1.21.80\` \`soft_shadows\` \`texel_size\` tiering.
-  - **Excluded**: Unlicensed binary textures and mixed external identifiers (\`resource_embedded:\` / \`Prizma:\` / \`point_lights/global.json\`).
 - **\`Water Normals V2.mcpack\` (Lumen)**:
-  - **Adapted**: 4-biome \`1.26.0\` water profile architecture (\`water\`, \`calm\`, \`deep_ocean\`, \`swamp_water\`), shallow-vs-deep caustic scaling, wave octaves & sampleWidth tuning, without copying external Lux-scale sun values (\`108000\`).
+  - **Adapted**: 4-biome \`1.26.0\` water profile architecture (\`water\`, \`calm\`, \`deep_ocean\`, \`swamp_water\`), underwater \`volumetric.density.water\` scaling (\`0.08..0.24\`) across all 89 biome fogs, Performance/Balanced/Ultra tone-mapping tiers (\`reinhard_luminance\` -> \`aces\`), and wave/caustic octaves (\`2..36\` with golden-angle \`137.508°\`).
+  - **Excluded**: Desktop-scale \`108000\` Lux sun values (would overexpose Vibrant Visuals).
+- **\`Definitive-Vibrant-Visuals-Default.mcpack\`**:
+  - **Adapted**: Per-subpack \`pbr/global.json\` roughness/reflection tiering (\`246\` low-reflection on Performance/Potato -> \`224\` Ultra), \`1.21.80\` \`soft_shadows\` \`texel_size\` scaling (\`512..4096\`), \`minecraft:light_block\` support in \`1.21.120\` \`local_lighting.json\`, \`deep_dark\` \`8400K\` sculk grading + dark \`[18,22,32]\` ambient, and \`pale_garden\` \`#5c6557\` foliage tint.
+  - **Excluded**: Custom block color textures, 2 MB caustics strip, legacy \`point_lights/global.json\` format, and broken external namespace IDs (\`resource_embedded:\` / \`Prizma:\`).
+- **\`Enhanced Vibrant Visuals v1.9.2.mcpack\` (XiaoCraft)**:
+  - **Adapted**: 14-stop sunrise/sunset orbital curves, 12-stop horizon blend curves, and \`113+\` block \`local_lighting.json\` coverage.
+  - **Excluded**: \`emissive=10\` global PBR fallback (ruins dark caves).
 
-## 3. EXCLUDED (Incompatible, Visual Override, or Restrictive License)
+## 3. INTENTIONALLY EXCLUDED (License, Texture Override, or Android Incompatibility)
+- **\`PrizmaRTX 1.3.1.mcpack\` (Al3xis5 / Alegzzis)**:
+  - **Why Excluded**: Ships zero open-source license file (copyright retained by author), replaces Mojang's vanilla block colors with stylized \`LRTX\` textures (\`textures/terrain_texture.json\`), targets Windows \`"raytraced"\` DXR, and bundles stray Java \`assets/minecraft/\` folders.
+  - **How BTV Delivers Its "3D Lighting & 3D Things" Legally**: Analyzed Prizma's \`Normalmaps Mode\` technique and implemented **902 BTV-generated 32x32 DirectX (\`Y-\`) beveled \`_normal.tga\` maps** directly on permissive Vanilla-RTX heightmaps—delivering sharp 3D brick/ore/wood relief lighting with **zero copyright infringement and 100% vanilla block textures**.
 - **\`VulkanCore_P.mcpack\` (Lleafzx)**:
-  - **Actual Implementation**: \`read.txt\` strictly forbids copying/merging (\`© 2026 All Rights Reserved\`); nukes all 177 vanilla particle emitters (\`max_particles: 0\`, killing flames/rain/leaves); uses non-Mojang \`render_options/render_config/performance_settings.json\` (\`minecraft:client_visual_settings\`) that has no effect on unmodded Bedrock; overwrites grass sides in \`blocks.json\` and lacks \`pbr\` capability. BTV achieves real Potato/Low performance cleanly within Mojang's official shadow/water/fog/TPS-guard APIs instead.
-- **\`PrizmaRTX 1.3.1.mcpack\`**:
-  - Replaces vanilla block color textures with 8,790 custom stylized PNG/TGA assets (\`capabilities: ["raytraced"]\`) and contains no Vibrant Visuals \`lighting/\`, \`water/\`, \`shadows/\`, or \`atmospherics/\` configs. Excluded to preserve vanilla textures.
-- **\`Damage Indicator [Minecraft] v3.0.mcpack\`**, **\`Slot Hotbar Button v1.3.1.mcpack\`**, **\`Utility HUD V-1.5.mcpack\`**:
-  - Optional standalone UI/font overlays lacking \`pbr\` capability (and Damage Indicator requires a separate external BP); excluded to keep HUD & \`btv-homescreen\` conflict-free.
+  - **Why Excluded**: \`read.txt\` strictly forbids copying/merging (\`© 2026 All Rights Reserved\`); omits \`pbr\` capability (locks Vibrant Visuals); nukes all 177 vanilla particle emitters (\`max_particles: 0\`); overrides grass sides in \`blocks.json\`; and uses non-Mojang \`render_options/performance_settings.json\`.
+  - **Android Backend Honesty**: Resource packs **cannot** switch Minecraft Bedrock's rendering backend from OpenGL ES / ANGLE to Vulkan. Real Android performance gains in BTV's **Performance** (\`low\`) & **Potato** tiers come from disabling caustics, capping waves (\`2–6\` octaves), \`512–1024px\` blocky shadows, muted PBR fallback reflections (\`246\`), \`reinhard_luminance\` grading, halved volumetric fog density, and Script API 40-tick TPS guard.
+- **\`Damage Indicator v3.0\`, \`Slot Hotbar Button v1.3.1\`, \`Utility HUD V-1.5\`**: Excluded to keep HUD & \`btv-homescreen\` conflict-free.
 `,
     },
     {
@@ -1114,6 +1179,7 @@ if (!globalThis.__BTV_SCRIPT_INITIALIZED__) {
   let rollingTickMs = 50.0;
   let autoDowngraded = false;
   let scanCursor = 0;
+  let scriptErrorsCount = 0;
   const activeSequencePlayers = new Set();
   const craftWaitPlayers = new Set();
   const appliedFogByPlayer = new Map();
@@ -1126,7 +1192,9 @@ if (!globalThis.__BTV_SCRIPT_INITIALIZED__) {
       if (typeof raw === "string") {
         return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
       }
-    } catch (e) {}
+    } catch (e) {
+      scriptErrorsCount++;
+    }
     return { ...DEFAULT_CONFIG };
   }
 
@@ -1134,7 +1202,9 @@ if (!globalThis.__BTV_SCRIPT_INITIALIZED__) {
     activeConfig = { ...DEFAULT_CONFIG, ...next };
     try {
       world.setDynamicProperty(CONFIG_PROP, JSON.stringify(activeConfig));
-    } catch (e) {}
+    } catch (e) {
+      scriptErrorsCount++;
+    }
   }
 
   function getForwardNormalFromPermutation(permutation) {
@@ -1641,51 +1711,87 @@ if (!globalThis.__BTV_SCRIPT_INITIALIZED__) {
     }).catch(() => {});
   }
 
+  function runCompatibilityAudit(player) {
+    const hasWeatherApi = typeof world.getWeather === "function";
+    const hasFogApi = Boolean(player.fogSettings);
+    const hasInputLockApi = Boolean(player.inputPermissions && InputPermissionCategory);
+    const tpsEstimate = Math.min(20, Math.round((1000 / Math.max(50, rollingTickMs)) * 10) / 10);
+    const overLimit = activeConfig.upscalePercent > 100 || activeConfig.presetIndex >= 4;
+
+    const auditForm = new ActionFormData()
+      .title("Android 1.26.66 Compatibility Audit")
+      .body(
+        "§aPlatform Target:§r Android Minecraft Bedrock 1.26.66 (Vibrant Visuals PBR)\\n" +
+        "§f• @minecraft/server Weather API: " + (hasWeatherApi ? "§aOK" : "§eFallback") + "\\n" +
+        "§f• Player fogSettings API: " + (hasFogApi ? "§aOK" : "§eRunCommand Fallback") + "\\n" +
+        "§f• Input Lock (Loading Fade): " + (hasInputLockApi ? "§aOK" : "§eSkipped") + "\\n" +
+        "§f• Rolling Tick Time: §b" + Math.round(rollingTickMs) + " ms§r (" + tpsEstimate + " TPS)\\n" +
+        "§f• Tracked Script Errors: " + (scriptErrorsCount === 0 ? "§a0" : "§e" + scriptErrorsCount) + "\\n" +
+        "§f• Mobile Load Status: " + (overLimit ? "§eHeavy (Use Performance/Balanced if phone warms)" : "§aMobile Safe") + "\\n\\n" +
+        "§7Note: Android uses GLES/Vibrant Visuals PBR (no hardware DXR or Vulkan backend switch via RP). Both btv-r and btv-homescreen declare PBR capability."
+      )
+      .button("Back to Diagnostics");
+
+    auditForm.show(player).then(() => openDiagnosticsAndFunctions(player)).catch(() => {
+      scriptErrorsCount++;
+    });
+  }
+
   function openDiagnosticsAndFunctions(player) {
     const tpsEstimate = Math.min(20, Math.round((1000 / Math.max(50, rollingTickMs)) * 10) / 10);
     const currentFog = resolveFogIdentifier(player) ?? "none";
     const weather = getEffectiveWeather(player.dimension.id);
     const warnings = [];
-    if (rollingTickMs > 65) warnings.push("§cHigh tick time (" + Math.round(rollingTickMs) + "ms) -> Lower Upscale/Particles");
+    if (rollingTickMs > 65) warnings.push("§cHigh tick time (" + Math.round(rollingTickMs) + "ms) -> Switch to Performance/Balanced");
     if (!activeConfig.settingsUnlocked) warnings.push("§eRun 'Turn on RTX?' first to unlock full settings");
     if (activeConfig.upscalePercent > 90 && activeConfig.particleIntensity > 100) warnings.push("§eHigh GPU/Particle load on mobile");
 
     const diag = new ActionFormData()
-      .title("BTV Diagnostics & mcfunctions")
+      .title("BTV Diagnostics & Mobile Presets")
       .body(
-        "TPS: §b" + tpsEstimate + "§r (" + Math.round(rollingTickMs) + " ms/tick)" +
+        "TPS: §b" + tpsEstimate + "§r (" + Math.round(rollingTickMs) + " ms/tick) | Errors: §a" + scriptErrorsCount +
         "\\nDimension: §7" + player.dimension.id + "§r | Weather: §b" + weather +
         "\\nActive Fog: §a" + currentFog +
         "\\nTracked Directional Emitters: §b" + trackedDirectionalEmitters.size +
-        "\\n§7Bedrock Note: Vibrant Visuals water waves are image-based normals, and Jack O Lantern uses static_light + forward-face glow approximation (no cone spotlight API exists in local_lighting.json)." +
+        "\\n§7Bedrock Note: Water waves are image-based normals; Jack O Lantern uses static_light + forward beam motes; blocks use 902 32x32 DirectX 3D normals." +
         "\\n§fWarnings: " + (warnings.length ? warnings.join("\\n") : "§aNone (Healthy)")
       )
-      .button("Run /function btv/apply_potato")
-      .button("Run /function btv/apply_balanced")
-      .button("Run /function btv/apply_ultra")
+      .button("Run Mobile Preset: Performance")
+      .button("Run Mobile Preset: Balanced")
+      .button("Run Mobile Preset: High Quality")
+      .button("Run Mobile Preset: Ultra")
+      .button("Run Android Compatibility Audit")
       .button("Spawn Particles Showcase")
       .button("Back");
 
     diag.show(player).then((res) => {
       if (res.canceled) return;
       if (res.selection === 0) {
-        saveConfig({ ...activeConfig, presetIndex: 0, shaderIntensity: 40, upscalePercent: 55, fogIntensity: 40, particleIntensity: 20 });
-        try { player.runCommand("function btv/apply_potato"); } catch (e) {}
+        saveConfig({ ...activeConfig, presetIndex: 1, shaderIntensity: 60, upscalePercent: 65, fogIntensity: 70, particleIntensity: 50, autoOptimizer: true });
+        try { player.runCommand("function btv/apply_performance"); } catch (e) { scriptErrorsCount++; }
         applyPlayerAtmosphere(player, true);
       } else if (res.selection === 1) {
-        saveConfig({ ...activeConfig, presetIndex: 2, shaderIntensity: 80, upscalePercent: 75, fogIntensity: 100, particleIntensity: 80 });
-        try { player.runCommand("function btv/apply_balanced"); } catch (e) {}
+        saveConfig({ ...activeConfig, presetIndex: 2, shaderIntensity: 80, upscalePercent: 75, fogIntensity: 100, particleIntensity: 80, autoOptimizer: true });
+        try { player.runCommand("function btv/apply_balanced"); } catch (e) { scriptErrorsCount++; }
         applyPlayerAtmosphere(player, true);
       } else if (res.selection === 2) {
-        saveConfig({ ...activeConfig, presetIndex: 4, shaderIntensity: 100, upscalePercent: 100, fogIntensity: 130, particleIntensity: 130 });
-        try { player.runCommand("function btv/apply_ultra"); } catch (e) {}
+        saveConfig({ ...activeConfig, presetIndex: 3, shaderIntensity: 95, upscalePercent: 85, fogIntensity: 110, particleIntensity: 100 });
+        try { player.runCommand("function btv/apply_high_quality"); } catch (e) { scriptErrorsCount++; }
         applyPlayerAtmosphere(player, true);
       } else if (res.selection === 3) {
-        try { player.runCommand("function btv/particles_showcase"); } catch (e) {}
+        saveConfig({ ...activeConfig, presetIndex: 4, shaderIntensity: 100, upscalePercent: 100, fogIntensity: 130, particleIntensity: 130 });
+        try { player.runCommand("function btv/apply_ultra"); } catch (e) { scriptErrorsCount++; }
+        applyPlayerAtmosphere(player, true);
       } else if (res.selection === 4) {
+        runCompatibilityAudit(player);
+      } else if (res.selection === 5) {
+        try { player.runCommand("function btv/particles_showcase"); } catch (e) { scriptErrorsCount++; }
+      } else if (res.selection === 6) {
         openBtvHub(player);
       }
-    }).catch(() => {});
+    }).catch(() => {
+      scriptErrorsCount++;
+    });
   }
 
   function openVibrantVisualsFixGuide(player) {
@@ -1892,17 +1998,19 @@ if (!globalThis.__BTV_SCRIPT_INITIALIZED__) {
     },
     {
       path: 'INSTALL_BEDROCK_1_26_66.md',
-      content: `# Better Than Vanilla Bedrock 1.26.66 — Vanilla-Faithful PBR, Dark Caves, Directional Jack O'Lanterns, Multi-Biome Water & Sources-new Integration
+      content: `# Better Than Vanilla Bedrock 1.26.66 — Unified Part 2 Integration (3D Normal Relief, Multi-Biome Water, Dark Caves & Mobile Presets)
 
-This \`.mcaddon\` (> 5 MB full asset bundle) installs:
-1. **\`btv-b\` (Behavior Pack)** — Craftable **BTV RTX Switcher** (\`btv:rtx_core\`: **1 Torch + 1 Dirt + 1 Glass**), \`@minecraft/server-ui 2.0.0\`, fullscreen **BETTER THEN VANILLA** loading screen, **Upscale up to 1200%**, **WARNING Mode (2x Beyond All Limits)**, **directional front-face particle beam approximation** for \`lit_pumpkin\` / lit furnaces, and 50s manual/info chat feed.
-2. **\`btv-r\` (World Resource Pack)** — Preserves **Mojang's vanilla terrain & sky color art** while shipping 1,315 curated **Cubeir Vanilla-RTX 1.26.310** \`_mers.tga\` & \`_heightmap.tga\` maps (incl. leaf subsurface scattering, ice, copper, 17 candles, amethyst, sculk, water), 112+ \`local_lighting\` entries with \`static_light\` carved-face-only Jack O'Lantern emission (\`minecraft:lit_pumpkin\`), 14-stop sunrise/sunset lighting + dark cave ambient (\`[24, 28, 38]\` & \`deep_dark\` \`[18, 22, 32]\`), 4 biome-linked \`1.26.0\` water profiles, and 7 subpacks (\`potato\`, \`low\`, \`medium\`, \`high\`, \`ultra\`, \`max\`, \`warning\`). See \`btv-r/SOURCE_AUDIT_SOURCES_NEW.md\` for full documentation of Used/Adapted/Excluded \`Sources-new\` files.
+This \`.mcaddon\` (> 6 MB full asset bundle) installs:
+1. **\`btv-b\` (Behavior Pack)** — Craftable **BTV RTX Switcher** (\`btv:rtx_core\`: **1 Torch + 1 Dirt + 1 Glass**), \`@minecraft/server-ui 2.0.0\`, fullscreen **BETTER THEN VANILLA** loading screen, **Android 1.26.66 Compatibility Audit**, 4 core mobile preset functions (\`apply_performance\`, \`apply_balanced\`, \`apply_high_quality\`, \`apply_ultra\`), **Upscale up to 1200%**, **WARNING Mode (2x Beyond All Limits)**, and **directional front-face particle beam approximation** for \`lit_pumpkin\` / lit furnaces.
+2. **\`btv-r\` (World Resource Pack)** — Preserves **Mojang's vanilla terrain & sky color art** while delivering **902 32x32 DirectX (Y-) 3D beveled \`_normal.tga\` maps** + **401 heightmaps** + **1,313 \`_mers.tga\` sets** + **59 item/particle PBR sets** (derived from **Cubeir Vanilla-RTX 1.26.310** with \`VANILLA_RTX_LICENSE.txt\`), **113+ \`local_lighting\` entries** (incl. \`light_block\` & \`static_light\` carved-face Jack O'Lanterns), **14-stop sunrise/sunset curves** + dark cave ambient (\`[24, 28, 38]\` & \`deep_dark\` \`[18, 22, 32]\`), **per-subpack \`pbr/global.json\` & \`color_grading.json\`**, **4 biome-linked \`1.26.0\` water profiles + \`volumetric.density.water\`**, and 7 subpacks (\`potato\`, \`low\` Performance, \`medium\` Balanced, \`high\` High Quality, \`ultra\` Ultra, \`max\`, \`warning\`). See \`btv-r/SOURCE_AUDIT_SOURCES_NEW.md\` for full documentation.
 3. **\`btv-homescreen\` (Global Home Screen Pack)** — Declares \`"capabilities": ["pbr"]\` so Vibrant Visuals never locks, renames the menu title to **BETTER THEN VANILLA**, and includes Paranoia/Panorama, 80-frame MP4 Aseprite flipbook, and Static PNG modes.
 4. **Combined Mods from Repo (\`addons/\`)** — Bundled with \`"capabilities": ["pbr"]\` patched so Vibrant Visuals stays enabled: \`mace_combat_bp\`, \`bedrock_essentials_bp/rp\`, \`backpacks_bp/rp\`, \`origin_animations_rp\`, and \`star_fps_counter_rp\`.
 
-## Honest Engine Scope
+## Honest Android Engine Scope
+- **3D Block Lighting**: BTV achieves Prizma-style 3D block bevel lighting cleanly via **902 32x32 DirectX (\`Y-\`) tangent-space \`_normal.tga\` maps** derived from permissive Vanilla-RTX heightmaps—without copying copyrighted PrizmaRTX textures or altering vanilla block colors.
 - **Lighting**: Bedrock \`local_lighting.json\` only exposes \`point_light\` and \`static_light\`. Switching \`minecraft:lit_pumpkin\` to \`static_light\` prevents unwanted 360° backface illumination while carved-face PBR maps + \`btv:jack_o_lantern_beam\` simulate directional warmth forward.
 - **Water**: Vibrant Visuals water uses image-based wave normals (\`direction_increment: 137.508\`) and volumetric depth absorption rather than geometric mesh vertex displacement.
+- **VulkanCore Note**: Resource packs cannot switch Bedrock from OpenGL ES / ANGLE to Vulkan; BTV's Performance/Potato tiers optimize mobile FPS using Mojang's official shadow, water-octave, caustics, fog-density, and PBR roughness controls.
 
 ## Windows DXR Note (BetterRTX)
 On Windows PCs with RTX GPUs, install **BetterRTX** (\`https://bedrock.graphics/\` / \`https://github.com/BetterRTX/BetterRTX-Installer\`) alongside \`btv-r\` for full hardware DXR ray tracing.

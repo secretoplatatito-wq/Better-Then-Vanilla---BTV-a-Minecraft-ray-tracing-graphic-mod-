@@ -556,6 +556,15 @@ export function generateBedrockBinaryAssets(
 
     const staticBg = customHomescreen?.staticBgPng ?? generateStaticBgPng(1024, 576);
     assets.push({ path: `${prefixH}subpacks/png/textures/ui/btv_static_bg.png`, data: staticBg });
+
+    if (customHomescreen?.extraFiles && customHomescreen.extraFiles.length > 0) {
+      const encoder = new TextEncoder();
+      for (const extra of customHomescreen.extraFiles) {
+        const normalized = extra.path.replace(/^\/+/, '');
+        const bytes = typeof extra.data === 'string' ? encoder.encode(extra.data) : extra.data;
+        assets.push({ path: `${prefixH}${normalized}`, data: bytes });
+      }
+    }
   }
 
   if (target === 'bedrock_addon' || target === 'bedrock') {

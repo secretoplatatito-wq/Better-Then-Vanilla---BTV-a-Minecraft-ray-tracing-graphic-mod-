@@ -13,6 +13,7 @@ function buildFogJson(
   weatherStart?: number,
   weatherEnd?: number,
   weatherColor?: string,
+  volumetricWaterDensity?: number,
 ): string {
   const obj: Record<string, unknown> = {
     format_version: '1.26.20',
@@ -65,6 +66,14 @@ function buildFogJson(
                   zero_density_height: volumetricZeroHeight ?? 190,
                   max_density_height: 62,
                 },
+                ...(volumetricWaterDensity !== undefined
+                  ? {
+                      water: {
+                        max_density: volumetricWaterDensity,
+                        uniform: true,
+                      },
+                    }
+                  : {}),
                 weather: {
                   max_density: Math.min(0.6, Number((volumetricAirDensity * 1.8).toFixed(3))),
                   zero_density_height: 220,
@@ -403,6 +412,7 @@ export function buildLocalLightingJson(): string {
         'minecraft:creaking_heart': staticLight([230, 115, 48]),
         'minecraft:resin_clump': staticLight([192, 113, 44]),
         'minecraft:firefly_bush': pointLight([219, 204, 66]),
+        'minecraft:light_block': pointLight([255, 232, 184]),
         'minecraft:trial_spawner': staticLight([192, 139, 59]),
         'minecraft:vault': staticLight([241, 185, 88]),
         'minecraft:candle': pointLight([255, 172, 54]),
@@ -519,6 +529,107 @@ export function buildVibrantColorGradingJson(settings?: BtvSettingsState): strin
   );
 }
 
+export function buildSubpackColorGradingJson(
+  tier: 'potato' | 'low' | 'medium' | 'high' | 'ultra' | 'max' | 'warning',
+  settings?: BtvSettingsState,
+): string {
+  const baseSat = Number(settings?.saturation ?? 1.06);
+  const baseContrast = Number(settings?.contrast ?? 1.12);
+  const warmth = Number(settings?.warmth ?? 0.04);
+  const kelvin = Math.round(6200 - warmth * 2800);
+
+  // Lightweight reinhard_luminance profile for Potato/Performance tiers (adapted from Water Normals V2 performance subpack)
+  if (tier === 'potato' || tier === 'low') {
+    const c = tier === 'potato' ? 1.03 : 1.06;
+    const s = tier === 'potato' ? 1.02 : 1.05;
+    return JSON.stringify(
+      {
+        format_version: '1.21.90',
+        'minecraft:color_grading_settings': {
+          description: { identifier: 'btv:vibrant_color_grading' },
+          color_grading: {
+            midtones: {
+              contrast: [c, c, c],
+              gain: [1.0, 1.0, 1.0],
+              gamma: [2.2, 2.2, 2.2],
+              offset: [0.0, 0.0, 0.0],
+              saturation: [s, s, s],
+            },
+          },
+          temperature: {
+            enabled: true,
+            temperature: kelvin,
+            type: 'white_balance',
+          },
+          tone_mapping: {
+            operator: 'reinhard_luminance',
+          },
+        },
+      },
+      null,
+      2,
+    );
+  }
+
+  const boostMap: Record<'medium' | 'high' | 'ultra' | 'max' | 'warning', [number, number]> = {
+    medium: [baseContrast, baseSat],
+    high: [Number((baseContrast + 0.03).toFixed(2)), Number((baseSat + 0.03).toFixed(2))],
+    ultra: [Number((baseContrast + 0.06).toFixed(2)), Number((baseSat + 0.06).toFixed(2))],
+    max: [Number((baseContrast + 0.08).toFixed(2)), Number((baseSat + 0.08).toFixed(2))],
+    warning: [Number((baseContrast + 0.14).toFixed(2)), Number((baseSat + 0.14).toFixed(2))],
+  };
+  const [contrast, sat] = boostMap[tier];
+
+  return JSON.stringify(
+    {
+      format_version: '1.21.90',
+      'minecraft:color_grading_settings': {
+        description: {
+          identifier: 'btv:vibrant_color_grading',
+        },
+        color_grading: {
+          shadows: {
+            enabled: true,
+            shadowsMax: 0.62,
+            contrast: [1.14, 1.14, 1.14],
+            gain: [0.92, 0.93, 0.95],
+            gamma: [2.42, 2.42, 2.42],
+            offset: [0.0, 0.0, 0.0],
+            saturation: [0.9, 0.9, 0.9],
+          },
+          midtones: {
+            midtonesMax: 60,
+            contrast: [contrast, contrast, contrast],
+            gain: [1.08, 1.08, 1.08],
+            gamma: [2.2, 2.2, 2.2],
+            offset: [0.0, 0.0, 0.0],
+            saturation: [sat, sat, sat],
+          },
+          highlights: {
+            enabled: true,
+            highlightsMin: 20,
+            contrast: [1.08, 1.08, 1.08],
+            gain: [1.14, 1.11, 1.08],
+            gamma: [2.1, 2.1, 2.1],
+            offset: [0.0, 0.0, 0.0],
+            saturation: [0.96, 0.96, 0.96],
+          },
+        },
+        temperature: {
+          enabled: true,
+          temperature: kelvin,
+          type: 'white_balance',
+        },
+        tone_mapping: {
+          operator: 'aces',
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
+
 export function buildFullClientBiomeJson(
   biomeId: string,
   fogId: string,
@@ -573,7 +684,7 @@ export function generateBedrockFogTiers(airDensity: number, zeroHeight: number):
   return [
     {
       path: 'fogs/btv_potato_light.fog.json',
-      content: buildFogJson('btv:potato_light', 0.72, 0.99, '#BED6EC', 72.0, '#1B86B4'),
+      content: buildFogJson('btv:potato_light', 0.72, 0.99, '#BED6EC', 72.0, '#1B86B4', 0.008, 140, undefined, undefined, undefined, 0.08),
     },
     {
       path: 'fogs/btv_overworld_light.fog.json',
@@ -589,6 +700,7 @@ export function generateBedrockFogTiers(airDensity: number, zeroHeight: number):
         0.32,
         0.86,
         '#6E7E94',
+        0.1,
       ),
     },
     {
@@ -605,6 +717,7 @@ export function generateBedrockFogTiers(airDensity: number, zeroHeight: number):
         0.22,
         0.8,
         '#64748B',
+        0.14,
       ),
     },
     {
@@ -621,6 +734,7 @@ export function generateBedrockFogTiers(airDensity: number, zeroHeight: number):
         0.16,
         0.72,
         '#57687B',
+        0.16,
       ),
     },
     {
@@ -637,6 +751,7 @@ export function generateBedrockFogTiers(airDensity: number, zeroHeight: number):
         0.12,
         0.64,
         '#4C5E73',
+        0.18,
       ),
     },
     {
@@ -653,6 +768,7 @@ export function generateBedrockFogTiers(airDensity: number, zeroHeight: number):
         0.08,
         0.54,
         '#3D4E63',
+        0.22,
       ),
     },
     {
@@ -666,6 +782,10 @@ export function generateBedrockFogTiers(airDensity: number, zeroHeight: number):
         '#1B7B9E',
         Number(Math.min(0.45, airDensity * 1.65).toFixed(3)),
         136,
+        undefined,
+        undefined,
+        undefined,
+        0.14,
       ),
     },
     {
@@ -682,6 +802,7 @@ export function generateBedrockFogTiers(airDensity: number, zeroHeight: number):
         0.1,
         0.64,
         '#475569',
+        0.18,
       ),
     },
     {
@@ -890,12 +1011,30 @@ tellraw @s {"rawtext":[{"text":"§e[BTV Function] Applied Potato Light fog (60 F
 `,
     },
     {
+      path: 'functions/btv/apply_performance.mcfunction',
+      content: `# Better Than Vanilla - Android Mobile Performance Preset
+fog @s remove btv_dynamic_fog
+fog @s push btv:overworld_light btv_dynamic_fog
+tellraw @s {"rawtext":[{"text":"§a[BTV Function] Applied Performance mobile preset (light fog, muted reflections, 60 FPS target)."}]}
+`,
+    },
+    {
       path: 'functions/btv/apply_balanced.mcfunction',
       content: `# Better Than Vanilla - Balanced Overworld Atmosphere
 fog @s remove btv_dynamic_fog
 fog @s push btv:overworld_atmosphere btv_dynamic_fog
 particle btv:sunbeam_motes ~ ~1.5 ~
 tellraw @s {"rawtext":[{"text":"§a[BTV Function] Applied Balanced Overworld atmosphere + sunbeam motes."}]}
+`,
+    },
+    {
+      path: 'functions/btv/apply_high_quality.mcfunction',
+      content: `# Better Than Vanilla - High Quality Mobile PBR & Water Preset
+fog @s remove btv_dynamic_fog
+fog @s push btv:overworld_dense btv_dynamic_fog
+particle btv:sunbeam_motes ~ ~1.5 ~
+particle btv:water_sparkle ~1 ~1.2 ~1
+tellraw @s {"rawtext":[{"text":"§b[BTV Function] Applied High Quality mobile preset (dense fog, 2048px shadows, 18-octave water)."}]}
 `,
     },
     {

@@ -567,6 +567,16 @@ export function generateFullBiomeAndPbrFiles(settings?: BtvSettingsState): Gener
     const airMaxDensity = Number(Math.min(0.65, Math.max(0.08, sc.airDensity * fogScale)).toFixed(3));
     const waterFogDist =
       waterId === 'btv:deep_ocean_water' ? 62.0 : waterId === 'btv:swamp_water' ? 32.0 : climate === 'ocean' ? 68.0 : 54.0;
+    const waterVolDensity =
+      waterId === 'btv:swamp_water'
+        ? 0.24
+        : waterId === 'btv:deep_ocean_water'
+          ? 0.16
+          : waterId === 'btv:calm_water'
+            ? 0.08
+            : climate === 'ocean'
+              ? 0.11
+              : 0.14;
 
     files.push({
       path: `fogs/${slug}.fog.json`,
@@ -607,6 +617,10 @@ export function generateFullBiomeAndPbrFiles(settings?: BtvSettingsState): Gener
                   max_density: airMaxDensity,
                   max_density_height: 62,
                   zero_density_height: 245,
+                },
+                water: {
+                  max_density: waterVolDensity,
+                  uniform: true,
                 },
                 weather: {
                   max_density: Math.min(0.75, Number((airMaxDensity * 1.4).toFixed(3))),

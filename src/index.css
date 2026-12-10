@@ -6,12 +6,29 @@
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --btv-canvas: #050508;
+    --btv-surface-1: #0f0d15;
+    --btv-surface-2: #161322;
+    --btv-surface-3: #1e1a2e;
+    --btv-purple: #a78bfa;
+    --btv-orchid: #d08bff;
+    --btv-blue: #60a5fa;
+    --btv-cyan: #22d3ee;
+    --btv-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--btv-canvas);
+    color: #f1f5f9;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #0B1117;
-    color: #F1F5F9;
+    background-color: var(--btv-canvas);
+    color: #f1f5f9;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -28,5 +45,72 @@
 }
 
 input[type="range"] {
-  accent-color: #10B981;
+  accent-color: #a78bfa;
+}
+
+@keyframes btvSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes btvBarFloat {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-6px) scaleY(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes btvFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btv-orbit-spin {
+  animation: btvSpinSlow 28s linear infinite;
+}
+
+.btv-kinetic-bar {
+  animation: btvBarFloat 4.2s var(--btv-spring) infinite;
+}
+
+.btv-reveal {
+  animation: btvFadeRise 0.42s var(--btv-spring) both;
+}
+
+.btv-card {
+  background-color: var(--btv-surface-1);
+  border: 1px solid rgba(167, 139, 250, 0.14);
+  border-radius: 1.5rem;
+  transition: border-color 0.25s var(--btv-spring), transform 0.25s var(--btv-spring);
+}
+
+.btv-card-elevated {
+  background-color: var(--btv-surface-2);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btv-orbit-spin,
+  .btv-kinetic-bar,
+  .btv-reveal {
+    animation: none !important;
+  }
 }
