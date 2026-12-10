@@ -1,0 +1,6 @@
+{
+  "name": "Better Than Vanilla Studio",
+  "description": "Shader workbench, Fabric mod generator, Bedrock Atmosphere .mcpack builder, and feasibility guide for Better Than Vanilla (Minecraft 1.26.66 & Java ZalithLauncher).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

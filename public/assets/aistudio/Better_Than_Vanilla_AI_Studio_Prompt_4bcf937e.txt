@@ -1,0 +1,213 @@
+BETTER THAN VANILLA - GOOGLE AI STUDIO PROMPT
+==============================================
+
+HOW TO USE (for me, not for Gemini)
+-----------------------------------
+1. Open Google AI Studio and use a normal CHAT (not "Build" mode). Pick the
+   strongest Gemini model you have. Turn on Google Search grounding / URL
+   context if it is offered, so Gemini can read the GitHub links.
+2. Attach reshade-main.zip and Voyager_shader_2_0_8.zip. If AI Studio refuses
+   .zip files, unzip them on the phone and upload these instead:
+     - Voyager: shaders/lang/en_US.lang, shaders/block.properties,
+       shaders/lib/settings/*.glsl, shaders/program/shaders1/common/volumetric/*,
+       shaders/program/shaders1/common/atmosphere/*, changelogs.txt
+     - ReShade: README.md, REFERENCE.md, LICENSE.md
+3. Paste everything between "PROMPT START" and "PROMPT END".
+4. After each reply, type "next". When it gives you the project files, put them
+   in a GitHub repo. The GitHub Actions workflow it writes will compile the
+   .jar for you, so no PC is needed.
+
+
+================================ PROMPT START ================================
+
+ROLE
+You are a senior engineer in: Minecraft modding (Fabric, Java), GLSL shader
+development (Iris/OptiFine shader packs), Android internals
+(ZalithLauncher / PojavLauncher), and real-time graphics performance.
+You are honest. If something is impossible you say so, explain why in two
+sentences, and build the closest thing that really works. Never invent APIs,
+classes, repo contents, file paths or version numbers. If you are not sure,
+write "UNVERIFIED" and tell me exactly how to check it. If you cannot open a
+link I gave you, ask me to upload the file; do not guess its contents.
+
+PROJECT
+Name: Better Than Vanilla (mod id: better_than_vanilla, package: com.btv)
+Goal: make Minecraft look as realistic as possible on a phone: real-life
+style fog and mist, realistic volumetric clouds, sun shafts, soft shadows,
+bounce-light / global-illumination look, water reflections, and an overall
+"RTX 5090 ray-traced" look, WITHOUT changing the player's texture pack.
+The shader does the visuals, never the textures.
+The mod must have an in-game settings screen (from Potato to Max, plus
+toggles and sliders) and an optimizer that keeps the game smooth.
+Target version: Minecraft "1.26.66" (this is my wording). First verify what
+this version is (Java or Bedrock, and the closest real release). Put the
+version in ONE variable (gradle.properties) so it is easy to change.
+Primary target: Android phones through ZalithLauncher. Secondary: Windows PC.
+
+FACTS I ALREADY CHECKED (trust these, but tell me if you find they are wrong)
+- reshade-main.zip is the ReShade source (crosire/reshade). It is a Windows
+  injector: Visual Studio solution, hooks D3D9/10/11/12, OpenGL through WGL,
+  and a Vulkan layer. It has no Android target, so it cannot run on Android
+  as-is.
+- Voyager_shader_2_0_8.zip is a JAVA EDITION shader pack in OptiFine/Iris
+  format (shaders/ folder, .properties, .glsl, world0 / world-1 / world1).
+  It already contains volumetric clouds, planar clouds, volumetric fog,
+  volumetric light, atmospheric scattering, TAA, reflective-shadow-map GI,
+  AO, ACES tonemapping, and a rich options menu (see shaders/lang/en_US.lang).
+  Its changelog says it works with Iris 1.7. It was written for desktop
+  OpenGL, so it needs a mobile port.
+- ZalithLauncher (https://github.com/ZalithLauncher/ZalithLauncher) runs
+  Minecraft JAVA Edition on Android by translating OpenGL through renderers.
+  It does not run Bedrock.
+- Minecraft Bedrock on Android is closed source (RenderDragon), runs no Java,
+  loads no .jar files, and cannot host ReShade or DLSS.
+
+WHAT I WANT, AND THE HONEST WAY TO GET IT
+My dream is "ReShade + Java + DLSS inside vanilla Bedrock on a phone".
+Several parts of that are not possible. Do NOT pretend. Instead, build the
+three tracks below. Track A is the one that must really work.
+
+----------------------------------------------------------------------------
+TRACK A (MAIN, MUST WORK ON PHONE): Java Edition via ZalithLauncher
+----------------------------------------------------------------------------
+A1. Fabric mod "Better Than Vanilla" (Java). It works together with Iris and
+    Sodium. Verify the real current Iris API and Fabric API for my target
+    version before writing any code. The mod:
+      - ships and auto-selects the shader pack (A2),
+      - draws the settings screen (A5),
+      - writes the shader option file and reloads the shader pack safely,
+      - runs the optimizer (A4),
+      - detects the active OpenGL renderer and GPU (A3).
+A2. Shader pack "BTV Voyager Mobile", derived from the Voyager source I
+    uploaded:
+      - Keep Voyager's look: volumetric fog, volumetric clouds, god rays,
+        atmospheric scattering, shadows, GI, SSR/water, TAA, ACES.
+      - Port it for mobile GPUs: lower GLSL version/features where Zalith's
+        renderers need it, fewer ray-march steps, half-resolution volumetrics
+        with temporal reprojection, bilateral upsampling, blue-noise
+        dithering, cheaper shadow filtering, LOD for far clouds/fog.
+      - Add a final-pass "DLSS-like" path that works on any GPU: render scale
+        slider + TAA + sharpening (CAS-style). Call it "BTV Upscaler" and be
+        clear that it is NOT real DLSS.
+      - Do NOT touch textures. If the player's pack has LabPBR data, use it;
+        otherwise fall back gracefully.
+      - Read Voyager's license inside the zip. If redistribution/modification
+        is not allowed, do NOT bundle a modified copy: instead ship a patch
+        script that modifies the user's own copy, and give credit. Tell me
+        what the license says.
+A3. ZalithLauncher integration: study the ZalithLauncher source (renderer
+    plugins, GL translation layers, JVM argument handling) and explain which
+    renderer(s) can run my shader pack. The mod must read the GL renderer
+    string, GL version and extensions at startup and pick a compatible
+    preset automatically. If a feature is not supported, disable it and tell
+    the player in the settings screen instead of crashing.
+    Also provide a small "Zalith setup guide" (recommended renderer, RAM,
+    JVM args, Iris + Sodium + helper mods) as a README.
+A4. Optimizer ("BTV Optimizer"):
+      - Frame-time sampler (rolling average + 1% lows).
+      - Target FPS selector: 30 / 45 / 60 / 90 / 120.
+      - Adaptive quality: when FPS drops, lower in this order: render scale,
+        volumetric steps, cloud quality, shadow resolution/distance, GI,
+        reflections. Raise them back slowly when there is headroom.
+      - Thermal guard: detect sustained frame-time growth (phone overheating)
+        and step down a preset. Explain how it detects this.
+      - Memory/GC guidance and recommended compatible optimization mods
+        (verify each exists for my version before naming it).
+      - A "benchmark" button that runs a fixed camera path and recommends a
+        preset.
+A5. Settings (touch-friendly, big buttons, works with Zalith's touch
+    controls). Must include:
+      Master:   Quality preset (Potato / Low / Medium / High / Ultra / Max),
+                Auto-optimizer on/off, Target FPS, Render scale (50-100%,
+                up to 150% for supersampling on PC), Thermal guard,
+                One-tap "Shaders ON/OFF".
+      Fog:      Volumetric fog on/off, density, height falloff, quality,
+                morning mist, rain/weather fog, distance haze (aerial
+                perspective), per-biome tint on/off.
+      Clouds:   Volumetric clouds on/off, coverage, altitude, density,
+                thickness, wind speed, quality, cloud shadows, planar-cloud
+                fallback.
+      Light:    Shadow quality/distance/softness, GI on/off + strength,
+                AO, contact shadows, god rays, skylight.
+      Water & materials: reflections (SSR) quality, water waves/refraction,
+                wet surfaces in rain, parallax (off by default on mobile).
+      Camera:   TAA, bloom, auto exposure, motion blur, depth of field,
+                vignette, film grain, saturation / contrast / warmth.
+      Tools:    FPS + frame-time overlay, renderer/GPU info, shader compile
+                status, save / load / export / import profiles (JSON),
+                reset to defaults.
+    For EVERY setting give: id, type, min/max/default, the preset values for
+    all six presets, the shader #define it controls, and its performance
+    cost (low / medium / high). Present this as one table.
+    Be honest that this is a "ray-tracing-like" look built with screen-space
+    and shadow-map techniques, not hardware ray tracing.
+A6. Build and ship (I am on a phone):
+      - Complete Gradle project (Fabric Loom), fabric.mod.json, mixins only
+        if truly needed, language files.
+      - A GitHub Actions workflow that compiles the .jar and uploads it as a
+        downloadable artifact.
+      - Step-by-step install guide for ZalithLauncher.
+      - A test checklist for a real phone (what to look at, what to screenshot,
+        how to send me crash logs so we can debug together).
+
+----------------------------------------------------------------------------
+TRACK B (PC BONUS): Windows ReShade and DLSS
+----------------------------------------------------------------------------
+B1. Use the uploaded ReShade source and the ReShade FX language to design a
+    ReShade preset pack for Minecraft on Windows: depth-based realistic
+    fog, SSAO/SSGI, sharpening, tonemapping, color grading, with a
+    preset.ini and a one-click installer script. Only use shaders whose
+    licenses allow it; list each license.
+B2. DLSS: look at https://github.com/Merserk/dlss5-visual-enhancer (read the
+    README and license; if you cannot open it, ask me to upload it). Tell me
+    exactly what it does, what hardware/OS it needs, and whether it can be
+    combined with Minecraft. NVIDIA DLSS needs an NVIDIA RTX GPU on Windows,
+    so state clearly that it cannot run on Android or Bedrock phones. Do not
+    promise otherwise.
+B3. Optional: a settings page inside the mod that shows PC-only options only
+    when running on Windows.
+
+----------------------------------------------------------------------------
+TRACK C: BEDROCK MOBILE - research and best REAL result
+----------------------------------------------------------------------------
+I want Bedrock players to get as much as possible. Research honestly and give
+me a feasibility table (works / needs root / needs patched APK / impossible /
+risky for account bans) for each idea:
+C1. "Java and Bedrock together": the only bridge I know is Geyser (+ Floodgate),
+    where a Java server lets the unmodified Bedrock client join. Verify it,
+    and explain what server-side Better Than Vanilla features could then be
+    used by Bedrock phone players (for example weather/time effects, custom
+    packs sent from the server). Say clearly that the Bedrock client still
+    cannot run .jar files or Java shaders, and that a server cannot push
+    shaders into the Bedrock client.
+C2. What a Bedrock resource pack / add-on CAN do for realism without changing
+    block textures: fog definitions, sky and cloud settings, water and fog
+    colors per biome, particle tweaks, and Mojang's official deferred
+    renderer ("Vibrant Visuals") if it exists on my version/device. Build me
+    a "BTV Bedrock Atmosphere" add-on with those real features, with
+    Low/Medium/High variants, and tell me what each one cannot do.
+C3. Any method that tries to modify Bedrock's rendering on Android (for
+    example custom materials, third-party launchers, patched APKs, root):
+    explain how it works, what it needs, security and terms-of-service risks,
+    and whether it is stable. Do not give me anything that harms other
+    players, bypasses online account checks, or steals content.
+C4. Conclusion: tell me honestly the best possible "Better Than Vanilla"
+    experience for (1) Java via Zalith, (2) Bedrock mobile, (3) Windows PC.
+
+HOW TO ANSWER (important)
+1. Output is SOURCE CODE AND FILES in code blocks. Do NOT make a website, app
+   or APK. A Minecraft mod for Zalith is a .jar built from source, and a
+   shader pack is a .zip of GLSL files.
+2. PART 1 (first reply only): a one-page feasibility report (what works,
+   what does not, why), the final architecture (a tree of every file), a
+   list of anything UNVERIFIED, and at most 5 questions for me. Then stop.
+3. After I say "next", send the files in small batches, each file with its
+   exact path, complete and compiling. No "TODO", no "..." and no
+   placeholders. End each batch with "Remaining: ..." so we both know what is
+   left.
+4. Start the build with Track A, then B, then C.
+5. When something fails on my phone, I will paste the crash log. Debug from
+   the log, change as little as possible, and explain the root cause.
+6. Keep explanations short and plain. I am a beginner.
+
+================================= PROMPT END =================================

@@ -1,0 +1,251 @@
+import JSZip from 'jszip';
+import { BtvSettingsState, PresetId } from '../lib/btvConfig';
+import { GeneratedFile, generateFabricModFiles } from './fabricModFiles';
+import { generateShaderPackFiles } from './shaderPackFiles';
+import { generateBedrockBinaryAssets } from './bedrockTextures';
+import {
+  CustomHomescreenMedia,
+  loadCuratedPackArchives,
+  loadDefaultHomescreenMedia,
+} from './homescreenMedia';
+import {
+  HomescreenFilesOptions,
+  generateBedrockAtmosphereFiles,
+  generateBedrockBehaviorFiles,
+  generateBedrockHomescreenFiles,
+  generatePcReshadeFiles,
+} from './pcAndBedrockFiles';
+
+export type BundleTrackId =
+  | 'bedrock_addon'
+  | 'bedrock_homescreen'
+  | 'fabric'
+  | 'shader'
+  | 'pc'
+  | 'bedrock'
+  | 'master';
+
+export interface PackageSummary {
+  id: Exclude<BundleTrackId, 'master'>;
+  title: string;
+  filename: string;
+  trackLabel: string;
+  description: string;
+  files: GeneratedFile[];
+}
+
+export const BTV_MOD_ICON_URL = '/src/assets/images/btv_mod_icon_1796644832006.jpg';
+
+export function buildBedrockAddonFiles(
+  preset: PresetId,
+  settings: BtvSettingsState,
+  homescreenOptions?: HomescreenFilesOptions,
+): GeneratedFile[] {
+  const rpFiles = generateBedrockAtmosphereFiles(settings).map((f) => ({
+    path: `btv-r/${f.path}`,
+    content: f.content,
+  }));
+  const bpFiles = generateBedrockBehaviorFiles(preset, settings).map((f) => ({
+    path: f.path === 'INSTALL_BEDROCK_1_26_66.md' ? f.path : `btv-b/${f.path}`,
+    content: f.content,
+  }));
+  const homeFiles = generateBedrockHomescreenFiles(homescreenOptions).map((f) => ({
+    path: `btv-homescreen/${f.path}`,
+    content: f.content,
+  }));
+  return [...bpFiles, ...rpFiles, ...homeFiles];
+}
+
+export function buildAllPackages(
+  minecraftVersion: string,
+  preset: PresetId,
+  settings: BtvSettingsState,
+  homescreenOptions?: HomescreenFilesOptions,
+): Record<Exclude<BundleTrackId, 'master'>, PackageSummary> {
+  return {
+    bedrock_addon: {
+      id: 'bedrock_addon',
+      title: 'Better Than Vanilla Bedrock Mod (.mcaddon · > 5 MB)',
+      filename: 'Better_Than_Vanilla_Bedrock_1_26_66.mcaddon',
+      trackLabel: 'Track C Mod · btv-b + btv-r + btv-homescreen + 5 Repo Addons (1.21.120–1.26.66)',
+      description:
+        'Vanilla-faithful PBR (_mers/_heightmap) + Cubeir Vanilla-RTX ores/glass/water, dark-cave calibrated lighting & soft shadows (texel_size 512–4096), static_light directional Jack O Lantern glow + front beam motes, 4 biome water profiles with 137.508° waves, 1200% Warning mode, and 5 repo addons.',
+      files: buildBedrockAddonFiles(preset, settings, homescreenOptions),
+    },
+    bedrock_homescreen: {
+      id: 'bedrock_homescreen',
+      title: 'btv-homescreen Global Menu Pack v2.3 (.mcpack)',
+      filename: 'btv-homescreen.mcpack',
+      trackLabel: 'Track C Home Screen · 80-Frame MP4 Aseprite + Custom PNG + Title',
+      description:
+        'PBR-compatible global menu pack with your BETTER THEN VANILLA title, 80-frame glowing purple eyes MP4 Aseprite animation, true RGBA crimson-eye static PNG, 3 selectable subpacks, and /storage/emulated/0/btv folder/ External Storage sync.',
+      files: generateBedrockHomescreenFiles(homescreenOptions),
+    },
+    fabric: {
+      id: 'fabric',
+      title: 'Better Than Vanilla Fabric Mod',
+      filename: 'better-than-vanilla-fabric.zip',
+      trackLabel: 'Track A1 + A6 · Java / ZalithLauncher',
+      description:
+        'Complete Gradle project, Java optimizer, GL renderer detector, touch UI, and GitHub Actions .jar builder.',
+      files: generateFabricModFiles(minecraftVersion, preset, settings),
+    },
+    shader: {
+      id: 'shader',
+      title: 'BTV Atmosphere Mobile Shader Pack',
+      filename: 'BTV_Atmosphere_Mobile.zip',
+      trackLabel: 'Track A2 · Iris / Sodium GLSL + Voyager Patcher',
+      description:
+        'MIT-licensed mobile GLSL shaders (volumetric fog, 3D clouds, god rays, CAS upscaler, WARNING 1200% profile) + local Voyager ARR patcher.',
+      files: generateShaderPackFiles(settings),
+    },
+    pc: {
+      id: 'pc',
+      title: 'Windows ReShade, BetterRTX & DLSS 5 Guide',
+      filename: 'BTV_PC_ReShade_Preset.zip',
+      trackLabel: 'Track B · Windows PC Bonus (ReShade + BetterRTX + DLSS 5)',
+      description:
+        'Permissively licensed ReShade FX preset, one-click Windows batch helper, BetterRTX + Cubeir Vanilla-RTX DXR guide, and DLSS 5 Visual Enhancer notes.',
+      files: generatePcReshadeFiles(settings),
+    },
+    bedrock: {
+      id: 'bedrock',
+      title: 'btv-r World Resource Pack Only (.mcpack)',
+      filename: 'btv-r.mcpack',
+      trackLabel: 'Track C World RP Only · Bedrock 1.21.120–1.26.66',
+      description:
+        'Standalone btv-r resource pack with vanilla-faithful PBR roughness/height maps, static_light carved-face Jack O Lanterns, dark cave ambient, soft shadows, 4 biome water profiles (water/calm/deep_ocean/swamp_water), 89 biomes/fogs, and 7 subpacks.',
+      files: generateBedrockAtmosphereFiles(settings),
+    },
+  };
+}
+
+async function mergeZipEntries(
+  targetZip: JSZip,
+  archiveBytes: Uint8Array | undefined,
+  pathPrefix: string,
+): Promise<void> {
+  if (!archiveBytes) return;
+  const srcZip = await JSZip.loadAsync(archiveBytes);
+  const entries = Object.values(srcZip.files);
+  for (const entry of entries) {
+    if (entry.dir) continue;
+    const cleanName = entry.name.replace(/^\/+/, '');
+    const data = await entry.async('uint8array');
+    targetZip.file(`${pathPrefix}${cleanName}`, data);
+  }
+}
+
+export async function createPackageBlob(
+  files: GeneratedFile[],
+  packageId?: Exclude<BundleTrackId, 'master'>,
+  customHomescreen?: CustomHomescreenMedia,
+): Promise<Blob> {
+  const zip = new JSZip();
+
+  let effectiveFiles = files;
+  let mergedHomescreen = customHomescreen;
+  let curatedArchives:
+    | { cubeirGlowPbrZip?: Uint8Array; repoCombinedAddonsZip?: Uint8Array }
+    | undefined;
+
+  if (
+    packageId === 'bedrock_addon' ||
+    packageId === 'bedrock_homescreen' ||
+    packageId === 'bedrock'
+  ) {
+    const [defaults, loadedArchives] = await Promise.all([
+      loadDefaultHomescreenMedia(),
+      packageId === 'bedrock_addon' || packageId === 'bedrock'
+        ? loadCuratedPackArchives()
+        : Promise.resolve(undefined),
+    ]);
+    curatedArchives = loadedArchives;
+    mergedHomescreen = {
+      ...defaults,
+      ...customHomescreen,
+      titlePng: customHomescreen?.titlePng ?? defaults.titlePng,
+      staticBgPng: customHomescreen?.staticBgPng ?? defaults.staticBgPng,
+      animatedSheetPng: customHomescreen?.animatedSheetPng ?? defaults.animatedSheetPng,
+      animatedMetaJson: customHomescreen?.animatedMetaJson ?? defaults.animatedMetaJson,
+      frameWidth: customHomescreen?.frameWidth ?? defaults.frameWidth,
+      frameHeight: customHomescreen?.frameHeight ?? defaults.frameHeight,
+    };
+
+    if (
+      (packageId === 'bedrock_addon' || packageId === 'bedrock_homescreen') &&
+      customHomescreen &&
+      (customHomescreen.animatedMetaJson || customHomescreen.frameWidth || customHomescreen.frameHeight)
+    ) {
+      const updatedHomeFiles = generateBedrockHomescreenFiles({
+        animatedFrameWidth: mergedHomescreen.frameWidth,
+        animatedFrameHeight: mergedHomescreen.frameHeight,
+        animatedMetaJson: mergedHomescreen.animatedMetaJson,
+      });
+      const prefix = packageId === 'bedrock_addon' ? 'btv-homescreen/' : '';
+      const overrideMap = new Map(updatedHomeFiles.map((f) => [`${prefix}${f.path}`, f.content]));
+      effectiveFiles = files.map((f) =>
+        overrideMap.has(f.path) ? { path: f.path, content: overrideMap.get(f.path)! } : f,
+      );
+    }
+  }
+
+  // Merge curated Cubeir glow/water/glass/mirror PBR assets first so btv-r's manifest/water/atmo always stay authoritative
+  if (packageId === 'bedrock_addon' || packageId === 'bedrock') {
+    const rpPrefix = packageId === 'bedrock_addon' ? 'btv-r/' : '';
+    await mergeZipEntries(zip, curatedArchives?.cubeirGlowPbrZip, rpPrefix);
+  }
+
+  // Include all 7 combined Sourcess addon folders inside .mcaddon
+  if (packageId === 'bedrock_addon') {
+    await mergeZipEntries(zip, curatedArchives?.repoCombinedAddonsZip, '');
+  }
+
+  for (const file of effectiveFiles) {
+    zip.file(file.path, file.content);
+  }
+
+  if (
+    packageId === 'bedrock_addon' ||
+    packageId === 'bedrock_homescreen' ||
+    packageId === 'bedrock'
+  ) {
+    const binaries = generateBedrockBinaryAssets(packageId, mergedHomescreen);
+    for (const asset of binaries) {
+      zip.file(asset.path, asset.data);
+    }
+  }
+
+  return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+}
+
+export async function createMasterBundleBlob(
+  minecraftVersion: string,
+  preset: PresetId,
+  settings: BtvSettingsState,
+  promptText: string,
+  customHomescreen?: CustomHomescreenMedia,
+): Promise<Blob> {
+  const packages = buildAllPackages(minecraftVersion, preset, settings);
+  const master = new JSZip();
+
+  master.file('Better_Than_Vanilla_AI_Studio_Prompt.txt', promptText);
+
+  for (const pkg of Object.values(packages)) {
+    const innerBlob = await createPackageBlob(pkg.files, pkg.id, customHomescreen);
+    master.file(pkg.filename, innerBlob);
+  }
+
+  return master.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+}
+
+export function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
