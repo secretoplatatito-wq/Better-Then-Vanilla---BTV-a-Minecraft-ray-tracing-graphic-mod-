@@ -59,6 +59,11 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   const riverBiomeFile = addonFiles.find((f) => f.path === 'btv-r/biomes/river.client_biome.json');
   const deepOceanBiomeFile = addonFiles.find((f) => f.path === 'btv-r/biomes/deep_ocean.client_biome.json');
   const swampBiomeFile = addonFiles.find((f) => f.path === 'btv-r/biomes/swampland.client_biome.json');
+  const deepDarkBiomeFile = addonFiles.find((f) => f.path === 'btv-r/biomes/deep_dark.client_biome.json');
+  const paleGardenBiomeFile = addonFiles.find((f) => f.path === 'btv-r/biomes/pale_garden.client_biome.json');
+  const sculkColorGradingFile = addonFiles.find((f) => f.path === 'btv-r/color_grading/sculk_color_grading.json');
+  const deepDarkLightingFile = addonFiles.find((f) => f.path === 'btv-r/lighting/deep_dark_lighting.json');
+  const sourceAuditFile = addonFiles.find((f) => f.path === 'btv-r/SOURCE_AUDIT_SOURCES_NEW.md');
   const animMetaFile = addonFiles.find((f) => f.path === 'btv-homescreen/subpacks/animated/textures/ui/btv_animated_bg.json');
   const animUiFile = addonFiles.find((f) => f.path === 'btv-homescreen/subpacks/animated/ui/start_screen.json');
   const pngUiFile = addonFiles.find((f) => f.path === 'btv-homescreen/subpacks/png/ui/start_screen.json');
@@ -70,7 +75,16 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   assert.ok(warnAtmoFile && warnLightFile && localLightingFile && jackParticleFile);
   assert.ok(atmoFile && lightFile && colorGradingFile && warnFogFile);
   assert.ok(pbrGlobalFile && shadowsGlobalFile && potatoShadowsFile);
-  assert.ok(riverBiomeFile && deepOceanBiomeFile && swampBiomeFile);
+  assert.ok(
+    riverBiomeFile &&
+      deepOceanBiomeFile &&
+      swampBiomeFile &&
+      deepDarkBiomeFile &&
+      paleGardenBiomeFile &&
+      sculkColorGradingFile &&
+      deepDarkLightingFile &&
+      sourceAuditFile,
+  );
   assert.ok(animMetaFile && animUiFile && pngUiFile && panoUiFile);
 
   const bpManifest = JSON.parse(bpManifestFile.content);
@@ -167,26 +181,62 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   assert.equal(deepOceanBiome['minecraft:client_biome'].components['minecraft:water_identifier'].water_identifier, 'btv:deep_ocean_water');
   assert.equal(swampBiome['minecraft:client_biome'].components['minecraft:water_identifier'].water_identifier, 'btv:swamp_water');
 
-  // Verify documented 1.21.120 local_lighting schema & static_light directional pumpkin fix
+  // Verify documented 1.21.120 local_lighting schema & static_light directional pumpkin fix (112+ emissives)
   assert.equal(localLightingJson.format_version, '1.21.120');
+  const localLights = localLightingJson['minecraft:local_light_settings'];
+  assert.ok(Object.keys(localLights).length >= 110, `Expected >= 110 local_lighting blocks, got ${Object.keys(localLights).length}`);
   assert.ok(!localLightingFile.content.includes('static_light_only'));
   assert.ok(!localLightingFile.content.includes('point_light_radius'));
   assert.ok(!localLightingFile.content.includes('minecraft:jack_o_lantern'));
-  assert.equal(localLightingJson['minecraft:local_light_settings']['minecraft:torch'].light_type, 'point_light');
-  assert.ok(Array.isArray(localLightingJson['minecraft:local_light_settings']['minecraft:torch'].light_color));
-  assert.equal(localLightingJson['minecraft:local_light_settings']['minecraft:lit_pumpkin'].light_type, 'static_light');
-  assert.equal(localLightingJson['minecraft:local_light_settings']['minecraft:lit_furnace'].light_type, 'static_light');
+  assert.equal(localLights['minecraft:torch'].light_type, 'point_light');
+  assert.ok(Array.isArray(localLights['minecraft:torch'].light_color));
+  assert.equal(localLights['minecraft:lit_pumpkin'].light_type, 'static_light');
+  assert.equal(localLights['minecraft:lit_furnace'].light_type, 'static_light');
+  assert.equal(localLights['minecraft:creaking_heart'].light_type, 'static_light');
+  assert.equal(localLights['minecraft:waxed_copper_bulb'].light_type, 'static_light');
+  assert.equal(localLights['minecraft:candle_cake'].light_type, 'point_light');
+  assert.equal(localLights['minecraft:firefly_bush'].light_type, 'point_light');
 
-  // Verify fixed sky / dark cave lighting / shadow texel_size / full color_grading curves
+  // Verify fixed sky / dark cave lighting (14-stop curves) / deep_dark & pale_garden biomes / shadow texel_size / color_grading
   const atmoSettings = atmoJson['minecraft:atmosphere_settings'];
   assert.ok(atmoSettings.sun_glare_shape['0.000000'] >= 2.0);
   assert.ok(atmoSettings.rayleigh_strength['0.000000'] <= 2.5);
   assert.ok(atmoSettings.horizon_blend_stops.min['0.000000'] <= atmoSettings.horizon_blend_stops.max['0.000000']);
-  assert.ok(lightJson['minecraft:lighting_settings'].directional_lights.orbital.sun.illuminance['0.000000'] >= 200);
+  const sunCurve = lightJson['minecraft:lighting_settings'].directional_lights.orbital.sun;
+  assert.ok(sunCurve.illuminance['0.000000'] >= 200);
+  assert.ok('0.150000' in sunCurve.illuminance && '0.235000' in sunCurve.illuminance && '0.840000' in sunCurve.illuminance);
+  assert.ok('0.150000' in sunCurve.color && '0.235000' in sunCurve.color && '0.840000' in sunCurve.color);
   assert.deepEqual(lightJson['minecraft:lighting_settings'].ambient.color, [24, 28, 38]);
   assert.ok(lightJson['minecraft:lighting_settings'].ambient.illuminance <= 0.24);
   assert.ok(colorGradingJson['minecraft:color_grading_settings'].color_grading.shadows.enabled);
   assert.ok(colorGradingJson['minecraft:color_grading_settings'].color_grading.highlights.enabled);
+
+  const deepDarkBiome = JSON.parse(deepDarkBiomeFile.content);
+  const paleGardenBiome = JSON.parse(paleGardenBiomeFile.content);
+  assert.equal(
+    deepDarkBiome['minecraft:client_biome'].components['minecraft:color_grading_identifier'].color_grading_identifier,
+    'btv:sculk_color_grading',
+  );
+  assert.equal(
+    deepDarkBiome['minecraft:client_biome'].components['minecraft:lighting_identifier'].lighting_identifier,
+    'btv:deep_dark_lighting',
+  );
+  assert.equal(paleGardenBiome['minecraft:client_biome'].components['minecraft:foliage_appearance'].color, '#5c6557');
+  assert.equal(paleGardenBiome['minecraft:client_biome'].components['minecraft:grass_appearance'].color, '#5c6557');
+
+  for (const packName of [
+    'Vanilla-RTX-1.26.310.mcpack',
+    'VulkanCore_P.mcpack',
+    'Enhanced Vibrant Visuals',
+    'Definitive-Vibrant-Visuals-Default',
+    'Water Normals V2',
+    'PrizmaRTX',
+  ]) {
+    assert.ok(
+      sourceAuditFile.content.includes(packName),
+      `SOURCE_AUDIT_SOURCES_NEW.md must document ${packName}`,
+    );
+  }
 
   // Verify official 1.21.40 pbr_fallback_settings & 1.21.80 shadow_settings schemas
   assert.equal(pbrGlobal.format_version, '1.21.40');
@@ -260,16 +310,23 @@ test('Bedrock v3.0 .mcaddon >= 5 MB, untouched terrain/sky, Cubeir glow PBR, loc
   assert.equal(archive.file('btv-r/textures/environment/sun.png'), null);
   assert.equal(archive.file('btv-r/textures/environment/sun_vv.png'), null);
 
-  // MUST contain calibrated BTV PBR maps, Vanilla-RTX license, carved-face Jack O'Lantern PBR, glass, clear water, and weather.tga
+  // MUST contain calibrated BTV PBR maps, Vanilla-RTX license, leaf SSS, candles, copper lanterns, carved-face Jack O'Lantern PBR, glass, clear water, and weather.tga
   assert.ok(archive.file('btv-r/VANILLA_RTX_LICENSE.txt'));
+  assert.ok(archive.file('btv-r/SOURCE_AUDIT_SOURCES_NEW.md'));
   assert.ok(archive.file('btv-r/textures/environment/weather.tga'));
   assert.ok(archive.file('btv-r/textures/blocks/pumpkin_face_lit.texture_set.json'));
   assert.ok(archive.file('btv-r/textures/blocks/pumpkin_face_lit_mers.tga'));
   assert.ok(archive.file('btv-r/textures/blocks/pumpkin_side.texture_set.json'));
+  assert.ok(archive.file('btv-r/textures/blocks/pumpkin_side_lit.texture_set.json'));
+  assert.ok(archive.file('btv-r/textures/blocks/leaves_oak.texture_set.json'));
+  assert.ok(archive.file('btv-r/textures/blocks/cherry_leaves.texture_set.json'));
+  assert.ok(archive.file('btv-r/textures/blocks/copper_lantern.texture_set.json'));
+  assert.ok(archive.file('btv-r/textures/blocks/candles/candle_lit.texture_set.json'));
   assert.ok(archive.file('btv-r/textures/blocks/iron_block.texture_set.json'));
   assert.ok(archive.file('btv-r/textures/blocks/glowstone.texture_set.json'));
   assert.ok(archive.file('btv-r/textures/blocks/deepslate/deepslate_diamond_ore.texture_set.json'));
   assert.ok(archive.file('btv-r/textures/blocks/glass.texture_set.json'));
+  assert.ok(archive.file('btv-r/textures/blocks/water_still.texture_set.json'));
   assert.ok(archive.file('btv-r/textures/blocks/water_still_grey.tga'));
   assert.ok(archive.file('btv-r/textures/blocks/water_still_grey.texture_set.json'));
 

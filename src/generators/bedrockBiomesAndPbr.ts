@@ -272,10 +272,10 @@ function makeAtmosphereFile(
         'minecraft:atmosphere_settings': {
           description: { identifier },
           horizon_blend_stops: {
-            min: { '0.000000': 0.44, '0.215000': 0.36, '0.300000': 0.42, '0.500000': 0.34, '0.740000': 0.39, '1.000000': 0.44 },
-            start: { '0.000000': 0.48, '0.215000': 0.74, '0.300000': 0.38, '0.500000': 0.5, '0.740000': 0.84, '1.000000': 0.48 },
-            mie_start: { '0.000000': 0.21, '0.215000': 0.14, '0.300000': 0.25, '0.500000': 0.55, '0.740000': 0.14, '1.000000': 0.21 },
-            max: { '0.000000': 0.52, '0.215000': 0.38, '0.300000': 0.52, '0.500000': 0.58, '0.740000': 0.55, '1.000000': 0.52 },
+            min: { '0.000000': 0.24, '0.170000': 0.24, '0.215000': 0.28, '0.240000': 0.31, '0.300000': 0.2, '0.500000': 0.18, '0.694000': 0.2, '0.740000': 0.32, '0.810000': 0.25, '1.000000': 0.24 },
+            start: { '0.000000': 0.34, '0.170000': 0.34, '0.215000': 0.68, '0.240000': 0.76, '0.300000': 0.28, '0.500000': 0.24, '0.694000': 0.3, '0.740000': 0.74, '0.810000': 0.36, '1.000000': 0.34 },
+            mie_start: { '0.000000': 0.3, '0.170000': 0.3, '0.215000': 0.15, '0.240000': 0.12, '0.300000': 0.3, '0.500000': 0.32, '0.694000': 0.3, '0.740000': 0.14, '0.810000': 0.29, '1.000000': 0.3 },
+            max: { '0.000000': 0.38, '0.170000': 0.38, '0.215000': 0.44, '0.240000': 0.48, '0.300000': 0.46, '0.500000': 0.5, '0.694000': 0.46, '0.740000': 0.48, '0.810000': 0.39, '1.000000': 0.38 },
           },
           rayleigh_strength: {
             '0.000000': Number((1.12 * rayleighScale).toFixed(2)),
@@ -396,22 +396,34 @@ function makeLightingFile(
               sun: {
                 illuminance: {
                   '0.000000': sunPeak,
+                  '0.150000': Number((sunPeak * 0.82).toFixed(1)),
+                  '0.190000': Number((sunPeak * 0.66).toFixed(1)),
                   '0.215000': Number((sunPeak * 0.4).toFixed(1)),
+                  '0.235000': Number((sunPeak * 0.2).toFixed(1)),
                   '0.260000': 9.0,
                   '0.300000': 0.0,
                   '0.690000': 0.0,
                   '0.740000': 10.0,
+                  '0.760000': Number((sunPeak * 0.2).toFixed(1)),
                   '0.785000': Number((sunPeak * 0.4).toFixed(1)),
+                  '0.810000': Number((sunPeak * 0.66).toFixed(1)),
+                  '0.840000': Number((sunPeak * 0.82).toFixed(1)),
                   '1.000000': sunPeak,
                 },
                 color: {
                   '0.000000': sunTint,
-                  '0.215000': [255, 114, 38],
-                  '0.260000': [255, 82, 24],
+                  '0.150000': [255, 224, 182],
+                  '0.190000': [255, 198, 144],
+                  '0.215000': [255, 134, 64],
+                  '0.235000': [255, 98, 36],
+                  '0.260000': [240, 68, 20],
                   '0.300000': [0, 0, 0],
                   '0.690000': [0, 0, 0],
+                  '0.740000': [238, 66, 20],
                   '0.760000': [255, 108, 34],
+                  '0.785000': [255, 148, 76],
                   '0.810000': [255, 198, 122],
+                  '0.840000': [255, 226, 186],
                   '1.000000': sunTint,
                 },
               },
@@ -486,6 +498,7 @@ export function generateFullBiomeAndPbrFiles(settings?: BtvSettingsState): Gener
     ['color_grading/mushroom_island_color_grading.json', 'btv:mushroom_island_color_grading', baseContrast, baseSat * 1.04, baseKelvin + 150],
     ['color_grading/pale_garden_color_grading.json', 'btv:pale_garden_color_grading', baseContrast + 0.05, baseSat * 0.72, baseKelvin + 500],
     ['color_grading/roofed_forest_color_grading.json', 'btv:roofed_forest_color_grading', baseContrast + 0.03, baseSat * 0.98, baseKelvin + 100],
+    ['color_grading/sculk_color_grading.json', 'btv:sculk_color_grading', baseContrast + 0.14, baseSat * 0.85, 8400],
     ['color_grading/swampland_color_grading.json', 'btv:swampland_color_grading', baseContrast, baseSat * 0.94, baseKelvin - 200],
     ['color_grading/warmish_color_grading.json', 'btv:warmish_color_grading', baseContrast + 0.02, baseSat * 1.04, baseKelvin - 300],
   ];
@@ -493,10 +506,11 @@ export function generateFullBiomeAndPbrFiles(settings?: BtvSettingsState): Gener
     files.push(makeColorGradingFile(p, id, Number(c.toFixed(2)), Number(s.toFixed(2)), k));
   }
 
-  // 14 additional official MCBVanillaResourcePack lighting presets with dark neutral cave ambient
+  // 15 additional official MCBVanillaResourcePack lighting presets with dark neutral cave ambient
   const lightVariants: Array<[string, string, number, number, number, [number, number, number], [number, number, number]?]> = [
     ['lighting/cold_lighting.json', 'btv:cold_lighting', Math.round(126 * luxBoost), 0.14, skyLux, [238, 246, 255]],
     ['lighting/coolish_lighting.json', 'btv:coolish_lighting', Math.round(130 * luxBoost), 0.13, skyLux, [242, 248, 255]],
+    ['lighting/deep_dark_lighting.json', 'btv:deep_dark_lighting', Math.round(88 * luxBoost), 0.09, Number((skyLux * 0.65).toFixed(2)), [204, 218, 242], [18, 22, 32]],
     ['lighting/desert_lighting.json', 'btv:desert_lighting', Math.round(145 * luxBoost), 0.15, skyLux, [255, 238, 204]],
     ['lighting/end_lighting.json', 'btv:end_lighting', 28, 0.24, 0.45, [202, 184, 255], [22, 18, 34]],
     ['lighting/hot_lighting.json', 'btv:hot_lighting', Math.round(142 * luxBoost), 0.15, skyLux, [255, 236, 198]],
@@ -621,6 +635,10 @@ export function generateFullBiomeAndPbrFiles(settings?: BtvSettingsState): Gener
       ),
     });
 
+    const cgId = slug === 'deep_dark' ? 'btv:sculk_color_grading' : sc.cgId;
+    const lightId = slug === 'deep_dark' ? 'btv:deep_dark_lighting' : sc.lightId;
+    const foliageHex = slug === 'pale_garden' ? '#5c6557' : undefined;
+
     files.push({
       path: `biomes/${slug}.client_biome.json`,
       content: JSON.stringify(
@@ -634,9 +652,15 @@ export function generateFullBiomeAndPbrFiles(settings?: BtvSettingsState): Gener
                 surface_color: waterColor,
                 surface_opacity: waterOpacity,
               },
+              ...(foliageHex
+                ? {
+                    'minecraft:foliage_appearance': { color: foliageHex },
+                    'minecraft:grass_appearance': { color: foliageHex },
+                  }
+                : {}),
               'minecraft:atmosphere_identifier': { atmosphere_identifier: sc.atmoId },
-              'minecraft:color_grading_identifier': { color_grading_identifier: sc.cgId },
-              'minecraft:lighting_identifier': { lighting_identifier: sc.lightId },
+              'minecraft:color_grading_identifier': { color_grading_identifier: cgId },
+              'minecraft:lighting_identifier': { lighting_identifier: lightId },
               'minecraft:water_identifier': { water_identifier: waterId },
             },
           },

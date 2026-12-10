@@ -69,7 +69,7 @@ export function buildAllPackages(
       filename: 'Better_Than_Vanilla_Bedrock_1_26_66.mcaddon',
       trackLabel: 'Track C Mod · btv-b + btv-r + btv-homescreen + 5 Repo Addons (1.21.120–1.26.66)',
       description:
-        'Vanilla-faithful PBR (_mers/_heightmap) + Cubeir Vanilla-RTX ores/glass/water, dark-cave calibrated lighting & soft shadows (texel_size 512–4096), static_light directional Jack O Lantern glow + front beam motes, 4 biome water profiles with 137.508° waves, 1200% Warning mode, and 5 repo addons.',
+        '1,315 Vanilla-RTX 1.26.310 PBR sets (leaf subsurface scattering, ice, copper, 17 candles, water, glass) preserving vanilla block textures, 14-stop orbital lighting, 112+ local_lighting blocks with directional static_light Jack O Lanterns, 4 biome water profiles, 1200% Warning mode, SOURCE_AUDIT_SOURCES_NEW.md, and 5 PBR-patched repo addons.',
       files: buildBedrockAddonFiles(preset, settings, homescreenOptions),
     },
     bedrock_homescreen: {
@@ -114,7 +114,7 @@ export function buildAllPackages(
       filename: 'btv-r.mcpack',
       trackLabel: 'Track C World RP Only · Bedrock 1.21.120–1.26.66',
       description:
-        'Standalone btv-r resource pack with vanilla-faithful PBR roughness/height maps, static_light carved-face Jack O Lanterns, dark cave ambient, soft shadows, 4 biome water profiles (water/calm/deep_ocean/swamp_water), 89 biomes/fogs, and 7 subpacks.',
+        'Standalone btv-r resource pack with 1,315 Vanilla-RTX 1.26.310 PBR/SSS/height maps (concrete_* excluded), 112+ local_lighting emissives, static_light carved-face Jack O Lanterns, 14-stop sunrise/sunset + dark caves, soft shadows, 4 biome water profiles, 89 biomes/fogs, 7 subpacks, and SOURCE_AUDIT_SOURCES_NEW.md.',
       files: generateBedrockAtmosphereFiles(settings),
     },
   };

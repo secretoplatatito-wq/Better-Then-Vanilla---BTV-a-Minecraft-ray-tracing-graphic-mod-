@@ -265,7 +265,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                   <p className="mt-1.5 text-sm text-slate-300">{pkg.description}</p>
                   <div className="mt-3 break-all font-mono text-xs text-slate-400 tabular-nums sm:break-normal">
                     {pkg.filename} · {pkg.files.length} files
-                    {isFeatured ? ' · +Cubeir glow PBR + 5 combined repo mods (>= 5 MB total)' : ''}
+                    {isFeatured ? ' · +1,315 Vanilla-RTX PBR sets + 5 combined repo mods (>= 5 MB total)' : ''}
                   </div>
                 </div>
               </div>
@@ -300,47 +300,34 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
       {/* Audit Fixes & Graphics Engine Overhaul Summary */}
       <div className="min-w-0 rounded-lg border border-white/10 bg-[#131B24] p-5">
         <div className="text-xs font-medium text-emerald-400">
-          Bedrock 1.26.66 Engine Refinement · Vanilla-Faithful PBR, Directional Jack O&apos;Lanterns &amp; 4-Biome Water
+          Bedrock 1.26.66 Engine Refinement · Sources-new Integration, Leaf SSS &amp; 4-Biome Water
         </div>
         <div className="mt-2 grid grid-cols-1 gap-3 text-sm text-slate-300 md:grid-cols-3">
           <div>
-            <div className="font-semibold text-white">Vanilla-Faithful PBR &amp; Directional Emitters</div>
+            <div className="font-semibold text-white">1,315 Vanilla-RTX PBR Sets &amp; 112+ Lights</div>
             <p className="mt-1 text-xs text-slate-400">
-              Stripped neon <span className="font-mono text-slate-200">concrete_*</span> glows and added physically calibrated{' '}
-              <span className="font-mono text-slate-200">_mers.tga</span> &amp; <span className="font-mono text-slate-200">_heightmap.tga</span> maps alongside{' '}
+              Integrates 1,315 <span className="font-mono text-slate-200">1.21.30</span> PBR maps (leaf/azalea/cherry subsurface scattering, water, ice, copper, 17 candles, glass, ores) from{' '}
               <a
                 href="https://github.com/Cubeir/Vanilla-RTX"
                 target="_blank"
                 rel="noreferrer"
                 className="text-emerald-300 underline hover:text-emerald-200"
               >
-                Cubeir Vanilla-RTX
-              </a>
-              . Uses <span className="font-mono text-slate-200">minecraft:lit_pumpkin</span>{' '}
-              <span className="font-mono text-slate-200">static_light</span> + forward-face particle motes so the carved face glows without illuminating behind the pumpkin.
+                Cubeir Vanilla-RTX 1.26.310
+              </a>{' '}
+              without altering vanilla color art, plus 112+ <span className="font-mono text-slate-200">local_lighting.json</span> blocks and directional <span className="font-mono text-slate-200">static_light</span> Jack O&apos;Lanterns.
             </p>
           </div>
           <div>
-            <div className="font-semibold text-white">Dark Caves &amp; 4 Biome Water Profiles</div>
+            <div className="font-semibold text-white">14-Stop Orbital Curves, Deep Dark &amp; Water</div>
             <p className="mt-1 text-xs text-slate-400">
-              Dark neutral ambient (<span className="font-mono text-slate-200">[24, 28, 38]</span>),{' '}
-              <span className="font-mono text-slate-200">1.21.80</span> shadows (<span className="font-mono text-slate-200">texel_size</span>{' '}
-              512–4096), ACES shadow/midtone/highlight grading, and 4{' '}
-              <span className="font-mono text-slate-200">1.26.0</span> water configs (<span className="font-mono text-slate-200">water</span>,{' '}
-              <span className="font-mono text-slate-200">calm</span>, <span className="font-mono text-slate-200">deep_ocean</span>,{' '}
-              <span className="font-mono text-slate-200">swamp_water</span>) with <span className="font-mono text-slate-200">137.508°</span> waves.
+              Smooth 14-stop sunrise/sunset illumination &amp; dark neutral caves (<span className="font-mono text-slate-200">[24, 28, 38]</span>), dedicated <span className="font-mono text-slate-200">deep_dark</span> sculk grading (<span className="font-mono text-slate-200">8400K</span>), <span className="font-mono text-slate-200">pale_garden</span> foliage tint, <span className="font-mono text-slate-200">texel_size</span> 512–4096 shadows, and 4 <span className="font-mono text-slate-200">1.26.0</span> water profiles with <span className="font-mono text-slate-200">137.508°</span> waves.
             </p>
           </div>
           <div>
-            <div className="font-semibold text-white">Quality Tiers + 5 Combined Addons</div>
+            <div className="font-semibold text-white">7 Subpacks + Sources-new Audit</div>
             <p className="mt-1 text-xs text-slate-400">
-              Subpacks cover <span className="font-mono text-slate-200">Potato</span>,{' '}
-              <span className="font-mono text-slate-200">Low (Performance)</span>,{' '}
-              <span className="font-mono text-slate-200">Medium (Balanced)</span>,{' '}
-              <span className="font-mono text-slate-200">High</span>,{' '}
-              <span className="font-mono text-slate-200">Ultra Realistic</span>,{' '}
-              <span className="font-mono text-slate-200">Max</span>, and{' '}
-              <span className="text-amber-300 font-medium">WARNING Overdrive (1200%)</span>, plus 5 PBR-patched Sourcess addons.
+              Cleanly implements patterns from <span className="font-mono text-slate-200">Enhanced VV</span>, <span className="font-mono text-slate-200">Definitive VV</span>, and <span className="font-mono text-slate-200">Water Normals V2</span> while excluding restrictive/particle-nuking packs like <span className="font-mono text-slate-200">VulkanCore_P</span> and <span className="font-mono text-slate-200">PrizmaRTX</span>. Inspect <span className="font-mono text-slate-200">btv-r/SOURCE_AUDIT_SOURCES_NEW.md</span> below.
             </p>
           </div>
         </div>

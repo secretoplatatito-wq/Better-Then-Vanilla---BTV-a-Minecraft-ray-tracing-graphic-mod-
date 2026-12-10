@@ -66,6 +66,72 @@ const FEASIBILITY_ROWS: FeasibilityRow[] = [
   },
 ];
 
+interface SourceAuditRow {
+  pack: string;
+  disposition: 'Used' | 'Adapted' | 'Excluded';
+  scope: string;
+  rationale: string;
+}
+
+const SOURCE_AUDIT_ROWS: SourceAuditRow[] = [
+  {
+    pack: 'Vanilla-RTX-1.26.310.mcpack',
+    disposition: 'Used',
+    scope: '1,315 1.21.30 PBR sets (leaf SSS, water, ice, copper, 17 candles, amethyst, sculk, ores, glass, destroy stages, weather.tga)',
+    rationale:
+      'Permissive Cubeir Vanilla-RTX license (VANILLA_RTX_LICENSE.txt preserved). Concrete_* entries excluded to prevent neon block glow; pumpkin/furnace sides keep BTV E=0 overrides.',
+  },
+  {
+    pack: 'Bedrock-Essentials-1.8.4, backpacks-1.5, origin-animations-1.4.4, Star_FPS_Counter_V-1.20',
+    disposition: 'Used',
+    scope: 'Bundled under addons/ inside Better_Than_Vanilla_Bedrock_1_26_66.mcaddon',
+    rationale:
+      'Resource pack manifests patched with "capabilities": ["pbr"] so Vibrant Visuals remains unlocked across combined gameplay packs.',
+  },
+  {
+    pack: 'Enhanced Vibrant Visuals v1.9.2.mcpack',
+    disposition: 'Adapted',
+    scope: '14-stop sunrise/sunset orbital curves, smooth 12-stop horizon blend, 112+ local_lighting.json entries',
+    rationale:
+      'Concepts ported cleanly into Mojang 1.21.80/1.21.120 schemas. Rejected emissive=10 global fallback (breaks cave darkness) and its 2 MB custom caustics strip.',
+  },
+  {
+    pack: 'Definitive-Vibrant-Visuals-Default.mcpack',
+    disposition: 'Adapted',
+    scope: 'deep_dark 8400K sculk grading + dark [18,22,32] ambient, pale_garden #5c6557 foliage tint, 1.21.80 shadow texel_size tiering',
+    rationale:
+      'Re-implemented cleanly in BTV biome presets without copying external binaries or broken mixed-namespace biome references.',
+  },
+  {
+    pack: 'Water Normals V2.mcpack',
+    disposition: 'Adapted',
+    scope: '4-profile 1.26.0 water balance (water, calm, deep_ocean, swamp_water)',
+    rationale:
+      'Shallow calm caustics vs deep-ocean wave depth/pull tuning adapted to BTV golden-angle 137.508° waves; excluded incompatible 108000-Lux sun scale.',
+  },
+  {
+    pack: 'VulkanCore_P.mcpack (Lleafzx)',
+    disposition: 'Excluded',
+    scope: 'None copied (blocked by All Rights Reserved read.txt & incompatible implementation)',
+    rationale:
+      'Omits "pbr" capability, nukes all 177 vanilla particle emitters (max_particles: 0), overrides grass sides, and relies on non-Mojang render_options/performance_settings.json.',
+  },
+  {
+    pack: 'PrizmaRTX 1.3.1.mcpack',
+    disposition: 'Excluded',
+    scope: '8,790 custom stylized block textures ("raytraced" DXR capability only)',
+    rationale:
+      'Replaces Mojang vanilla block art with custom textures and ships zero Vibrant Visuals lighting, water, shadow, or atmosphere configs.',
+  },
+  {
+    pack: 'Damage Indicator v3.0, Slot Hotbar Button v1.3.1, Utility HUD V-1.5',
+    disposition: 'Excluded',
+    scope: 'Standalone UI/HUD/font overlays without "pbr" capability',
+    rationale:
+      'Damage Indicator requires an external BP; UI packs would conflict with vanilla HUD scaling and btv-homescreen.',
+  },
+];
+
 export const FeasibilityView: React.FC = () => {
   const statusColor = (status: FeasibilityRow['status']) => {
     switch (status) {
@@ -77,6 +143,17 @@ export const FeasibilityView: React.FC = () => {
         return 'text-amber-400';
       case 'Impossible':
         return 'text-red-400';
+    }
+  };
+
+  const dispositionColor = (disposition: SourceAuditRow['disposition']) => {
+    switch (disposition) {
+      case 'Used':
+        return 'text-emerald-400';
+      case 'Adapted':
+        return 'text-sky-400';
+      case 'Excluded':
+        return 'text-rose-400';
     }
   };
 
@@ -142,6 +219,41 @@ export const FeasibilityView: React.FC = () => {
                     {row.status}
                   </td>
                   <td className="py-3 text-xs leading-relaxed text-slate-300">{row.explanation}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Sources-new 13-Pack Audit */}
+      <div className="rounded-lg border border-white/10 bg-[#131B24] p-5">
+        <h2 className="text-base font-semibold text-white">
+          Sources-new Reference Library Audit (All 13 Packs)
+        </h2>
+        <p className="mt-1 break-words text-xs text-slate-400">
+          Line-by-line inspection of <span className="font-mono text-slate-200">secretoplatatito-wq/Sources-new</span> documenting every used, adapted, and excluded pack inside <span className="font-mono text-slate-200">btv-r/SOURCE_AUDIT_SOURCES_NEW.md</span>.
+        </p>
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-white/10 text-xs text-slate-400">
+                <th className="py-2.5 pr-4 font-medium">Source Pack</th>
+                <th className="py-2.5 pr-4 font-medium">Disposition</th>
+                <th className="py-2.5 pr-4 font-medium">Files / Config Scope</th>
+                <th className="py-2.5 font-medium">Technical &amp; License Notes</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {SOURCE_AUDIT_ROWS.map((row) => (
+                <tr key={row.pack} className="align-top">
+                  <td className="py-3 pr-4 font-mono text-xs font-medium text-slate-100">{row.pack}</td>
+                  <td className={`py-3 pr-4 text-xs font-semibold whitespace-nowrap ${dispositionColor(row.disposition)}`}>
+                    {row.disposition}
+                  </td>
+                  <td className="py-3 pr-4 text-xs text-slate-300">{row.scope}</td>
+                  <td className="py-3 text-xs leading-relaxed text-slate-300">{row.rationale}</td>
                 </tr>
               ))}
             </tbody>
