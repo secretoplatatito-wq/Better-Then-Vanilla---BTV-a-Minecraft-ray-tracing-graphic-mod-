@@ -621,6 +621,15 @@ export interface HomescreenFilesOptions {
   animatedFrameWidth?: number;
   animatedFrameHeight?: number;
   animatedMetaJson?: string;
+  customSplashText?: string;
+  studioConfigJson?: string;
+  liquidGlassUiConfig?: {
+    interfaceMode: 'liquid_glass' | 'completely_transparent';
+    materialId: string;
+    navLayout: 'vertical' | 'horizontal';
+    includeLegacyPlayScreen: boolean;
+    transparentFontScale?: number;
+  };
 }
 
 export function generateBedrockHomescreenFiles(
@@ -629,6 +638,63 @@ export function generateBedrockHomescreenFiles(
   const frameW = options?.animatedFrameWidth ?? DEFAULT_ANIMATED_GRID.frameWidth;
   const frameH = options?.animatedFrameHeight ?? DEFAULT_ANIMATED_GRID.frameHeight;
   const animMetaJson = options?.animatedMetaJson ?? buildAsepriteFlipbookJson();
+  const baseSplashes = [
+    'Better Then Vanilla!',
+    'Vibrant Visuals Ready!',
+    '1.26.66 Mobile Optimized!',
+    '1 Torch + 1 Dirt + 1 Glass!',
+    'Volumetric Atmosphere & Caustics!',
+    'Customize via /storage/emulated/0/btv folder/',
+  ];
+  const splashes =
+    options?.customSplashText && options.customSplashText.trim().length > 0
+      ? [options.customSplashText.trim(), ...baseSplashes.filter((s) => s !== options.customSplashText?.trim())]
+      : baseSplashes;
+
+  const glassUi = options?.liquidGlassUiConfig;
+  const extraGlassFiles: GeneratedFile[] = glassUi
+    ? [
+        {
+          path: 'ui/_global_variables.json',
+          content: JSON.stringify(
+            {
+              $btv_interface_mode: glassUi.interfaceMode,
+              $btv_glass_material: glassUi.materialId,
+              $btv_nav_layout: glassUi.navLayout,
+              $light_button_default_text_color: [0.97, 0.98, 1.0],
+              $light_button_hover_text_color: [0.86, 0.78, 1.0],
+              $light_button_pressed_text_color: [0.65, 0.85, 1.0],
+              $dark_button_default_text_color: [0.95, 0.96, 0.99],
+              $dark_button_hover_text_color: [0.86, 0.78, 1.0],
+              $dark_button_pressed_text_color: [0.65, 0.85, 1.0],
+            },
+            null,
+            2,
+          ),
+        },
+        ...(glassUi.includeLegacyPlayScreen
+          ? [
+              {
+                path: 'ui/play_screen.json',
+                content: JSON.stringify(
+                  {
+                    namespace: 'play',
+                    'btv_glass_world_panel@common.empty_panel': {
+                      size: ['100%', '100%'],
+                    },
+                    'play_screen@common.base_screen': {
+                      '$screen_bg_content': 'common.bg_content',
+                      '$header_safezone_control': 'common_store.store_top_bar_filler',
+                    },
+                  },
+                  null,
+                  2,
+                ),
+              },
+            ]
+          : []),
+      ]
+    : [];
 
   return [
     {
@@ -674,18 +740,20 @@ export function generateBedrockHomescreenFiles(
 }
 `,
     },
+    ...(options?.studioConfigJson
+      ? [
+          {
+            path: 'btv_homescreen_config.json',
+            content: options.studioConfigJson,
+          },
+        ]
+      : []),
+    ...extraGlassFiles,
     {
       path: 'splashes.json',
       content: JSON.stringify(
         {
-          splashes: [
-            'Better Then Vanilla!',
-            'Vibrant Visuals Ready!',
-            '1.26.66 Mobile Optimized!',
-            '1 Torch + 1 Dirt + 1 Glass!',
-            'Volumetric Atmosphere & Caustics!',
-            'Customize via /storage/emulated/0/btv folder/',
-          ],
+          splashes,
         },
         null,
         2,

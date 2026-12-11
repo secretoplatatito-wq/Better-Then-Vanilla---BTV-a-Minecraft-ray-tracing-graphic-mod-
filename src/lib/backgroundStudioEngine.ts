@@ -8,6 +8,8 @@ export type FrameOrderOption = 'forward' | 'reverse' | 'pingpong';
 export type FitModeOption = 'cover' | 'contain';
 export type PositionAlignOption = 'center' | 'top' | 'bottom';
 export type MaxAtlasDimOption = 4096 | 8192;
+export type QualityPresetId = 'performance' | 'balanced' | 'high_quality' | 'custom';
+export type FrameSamplingOption = 'uniform' | 'keyframe_dense';
 
 export interface ResolutionPresetSpec {
   id: ResolutionPresetId;
@@ -54,6 +56,7 @@ export const RESOLUTION_PRESETS: Record<ResolutionPresetId, ResolutionPresetSpec
 };
 
 export interface BackgroundStudioConfig {
+  qualityPreset?: QualityPresetId;
   resolutionPreset: ResolutionPresetId;
   fps: TargetFpsOption;
   aspectRatio: AspectRatioOption;
@@ -62,6 +65,8 @@ export interface BackgroundStudioConfig {
   frameCount: number;
   playbackSpeed: number;
   frameOrder: FrameOrderOption;
+  frameSampling?: FrameSamplingOption;
+  compressionQuality?: number;
   loop: boolean;
   fitMode: FitModeOption;
   position: PositionAlignOption;
@@ -71,6 +76,7 @@ export interface BackgroundStudioConfig {
 }
 
 export const DEFAULT_BACKGROUND_STUDIO_CONFIG: BackgroundStudioConfig = {
+  qualityPreset: 'balanced',
   resolutionPreset: 'bedrock_512',
   fps: 60,
   aspectRatio: '16:9',
@@ -79,6 +85,8 @@ export const DEFAULT_BACKGROUND_STUDIO_CONFIG: BackgroundStudioConfig = {
   frameCount: 48,
   playbackSpeed: 1.0,
   frameOrder: 'forward',
+  frameSampling: 'uniform',
+  compressionQuality: 90,
   loop: true,
   fitMode: 'cover',
   position: 'center',
@@ -86,6 +94,61 @@ export const DEFAULT_BACKGROUND_STUDIO_CONFIG: BackgroundStudioConfig = {
   oledBlackPreview: true,
   includeFrameSequence: true,
 };
+
+export interface QualityPresetSpec {
+  id: Exclude<QualityPresetId, 'custom'>;
+  label: string;
+  description: string;
+  patch: Partial<BackgroundStudioConfig>;
+}
+
+export const VIDEO_QUALITY_PRESETS: QualityPresetSpec[] = [
+  {
+    id: 'performance',
+    label: 'Performance',
+    description: 'Lightweight 512p, 30 FPS, 32 frames for 3–4 GB Android phones.',
+    patch: {
+      qualityPreset: 'performance',
+      resolutionPreset: 'bedrock_512',
+      fps: 30,
+      frameCount: 32,
+      compressionQuality: 78,
+      frameSampling: 'uniform',
+      maxAtlasDim: 4096,
+      includeFrameSequence: false,
+    },
+  },
+  {
+    id: 'balanced',
+    label: 'Balanced',
+    description: '512p, 60 FPS, 48 frames inside one GPU-safe 4096px atlas.',
+    patch: {
+      qualityPreset: 'balanced',
+      resolutionPreset: 'bedrock_512',
+      fps: 60,
+      frameCount: 48,
+      compressionQuality: 90,
+      frameSampling: 'uniform',
+      maxAtlasDim: 4096,
+      includeFrameSequence: true,
+    },
+  },
+  {
+    id: 'high_quality',
+    label: 'High Quality',
+    description: '1080p FHD, 60 FPS, 64 frames split across multi-atlas sheets.',
+    patch: {
+      qualityPreset: 'high_quality',
+      resolutionPreset: 'hd_1080',
+      fps: 60,
+      frameCount: 64,
+      compressionQuality: 96,
+      frameSampling: 'keyframe_dense',
+      maxAtlasDim: 4096,
+      includeFrameSequence: true,
+    },
+  },
+];
 
 export interface AtlasPartitionPlan {
   atlasIndex: number;
@@ -145,7 +208,7 @@ export function computeTargetFrameSize(
   resolutionPreset: ResolutionPresetId,
   aspectRatio: AspectRatioOption,
 ): { frameWidth: number; frameHeight: number } {
-  const spec = RESOLUTION_PRESETS[resolutionPreset];
+  const spec = RESOLUTION_PRESETS[resolutionPreset] ?? RESOLUTION_PRESETS.bedrock_512;
   const ratio = getAspectNumericValue(aspectRatio, srcWidth, srcHeight);
   const maxLongEdge = spec.targetWidth;
 

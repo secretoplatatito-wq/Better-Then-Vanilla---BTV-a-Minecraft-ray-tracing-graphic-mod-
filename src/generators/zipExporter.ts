@@ -176,18 +176,43 @@ export async function createPackageBlob(
     if (
       (packageId === 'bedrock_addon' || packageId === 'bedrock_homescreen') &&
       customHomescreen &&
-      (customHomescreen.animatedMetaJson || customHomescreen.frameWidth || customHomescreen.frameHeight)
+      (customHomescreen.animatedMetaJson ||
+        customHomescreen.frameWidth ||
+        customHomescreen.frameHeight ||
+        customHomescreen.customSplashText ||
+        customHomescreen.studioConfigJson ||
+        customHomescreen.liquidGlassUiConfig)
     ) {
       const updatedHomeFiles = generateBedrockHomescreenFiles({
         animatedFrameWidth: mergedHomescreen.frameWidth,
         animatedFrameHeight: mergedHomescreen.frameHeight,
         animatedMetaJson: mergedHomescreen.animatedMetaJson,
+        customSplashText: mergedHomescreen.customSplashText,
+        studioConfigJson: mergedHomescreen.studioConfigJson,
+        liquidGlassUiConfig: mergedHomescreen.liquidGlassUiConfig,
       });
       const prefix = packageId === 'bedrock_addon' ? 'btv-homescreen/' : '';
       const overrideMap = new Map(updatedHomeFiles.map((f) => [`${prefix}${f.path}`, f.content]));
+      const existingPaths = new Set(files.map((f) => f.path));
       effectiveFiles = files.map((f) =>
         overrideMap.has(f.path) ? { path: f.path, content: overrideMap.get(f.path)! } : f,
       );
+      for (const [pathKey, content] of overrideMap.entries()) {
+        if (!existingPaths.has(pathKey)) {
+          effectiveFiles.push({ path: pathKey, content });
+        }
+      }
+    }
+
+    if (
+      (packageId === 'bedrock_addon' || packageId === 'bedrock_homescreen') &&
+      customHomescreen?.uiButtonExtras &&
+      customHomescreen.uiButtonExtras.length > 0
+    ) {
+      mergedHomescreen = {
+        ...mergedHomescreen,
+        extraFiles: [...(mergedHomescreen.extraFiles ?? []), ...customHomescreen.uiButtonExtras],
+      };
     }
   }
 

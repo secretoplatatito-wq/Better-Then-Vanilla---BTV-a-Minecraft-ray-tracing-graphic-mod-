@@ -208,8 +208,20 @@ export async function runBackgroundStudioPipeline(opts: {
   const duration = Number.isFinite(video.duration) && video.duration > 0.2 ? video.duration : 4;
 
   const plan = computeAtlasPlan(config, srcW, srcH);
-  const timestamps = buildFrameTimestamps(config.trimStartSec, config.trimEndSec, config.frameCount, duration);
+  const rawTimestamps = buildFrameTimestamps(config.trimStartSec, config.trimEndSec, config.frameCount, duration);
+  const timestamps =
+    config.frameSampling === 'keyframe_dense' && rawTimestamps.length > 2
+      ? rawTimestamps.map((t, i) => {
+          const u = i / (rawTimestamps.length - 1);
+          // Subtle ease-in-out S-curve keeps center focal motion denser
+          const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          const start = rawTimestamps[0];
+          const end = rawTimestamps[rawTimestamps.length - 1];
+          return Number((start + (end - start) * (0.55 * u + 0.45 * eased)).toFixed(4));
+        })
+      : rawTimestamps;
   const indexOrder = buildFrameIndexOrder(timestamps.length, config.frameOrder);
+  const previewQuality = Math.max(0.5, Math.min(1, (config.compressionQuality ?? 90) / 100));
 
   const stageCanvas = document.createElement('canvas');
   stageCanvas.width = plan.frameWidth;
@@ -257,9 +269,9 @@ export async function runBackgroundStudioPipeline(opts: {
 
     if (thumbCtx && rawThumbCtx) {
       thumbCtx.drawImage(stageCanvas, 0, 0, thumbW, thumbH);
-      previewFramesUrls.push(previewThumbCanvas.toDataURL('image/webp', 0.82));
+      previewFramesUrls.push(previewThumbCanvas.toDataURL('image/webp', previewQuality));
       rawThumbCtx.drawImage(video, 0, 0, rawThumbCanvas.width, rawThumbCanvas.height);
-      originalPreviewUrls.push(rawThumbCanvas.toDataURL('image/webp', 0.82));
+      originalPreviewUrls.push(rawThumbCanvas.toDataURL('image/webp', previewQuality));
     }
 
     if (useWorker) {

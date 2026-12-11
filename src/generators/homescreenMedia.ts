@@ -21,6 +21,16 @@ export interface CustomHomescreenMedia {
   warnings?: string[];
   mode?: 'animated' | 'static' | 'panorama';
   extraFiles?: CustomHomescreenExtraFile[];
+  uiButtonExtras?: CustomHomescreenExtraFile[];
+  customSplashText?: string;
+  studioConfigJson?: string;
+  liquidGlassUiConfig?: {
+    interfaceMode: 'liquid_glass' | 'completely_transparent';
+    materialId: string;
+    navLayout: 'vertical' | 'horizontal';
+    includeLegacyPlayScreen: boolean;
+    transparentFontScale?: number;
+  };
   sourceAnimatedName?: string;
   sourceStaticName?: string;
   sourceTitleName?: string;
